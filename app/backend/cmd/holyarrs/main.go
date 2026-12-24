@@ -128,6 +128,11 @@ func serve(ctx context.Context, c config, o runOpts) error {
 	served := make(chan error, 1)
 	go func() { served <- srv.Serve(ln) }()
 	defer srv.Close()
+	closeRequests, err := startRequestsListener(ctx, c, swap)
+	if err != nil {
+		return err
+	}
+	defer closeRequests()
 	go func() {
 		<-ctx.Done()
 		sh, cancel := context.WithTimeout(context.Background(), 5*time.Second)
