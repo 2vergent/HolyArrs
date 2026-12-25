@@ -15,7 +15,7 @@
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import MoreOptions from '#lib/ui/MoreOptions.svelte';
-	import { choosePreset, presetOf, presetOptions, tickPerm, type Mix, Sessions, AppTokens, UserMediaLink, DeletePersonAsk, focusAfterAsk, InviteLinks, InviteMediaPicker, NewPeopleCard, PermLine, type NewPeople, type Invite, kidLabel, ratingChoices } from '#lib/accounts/index.ts';
+	import { choosePreset, presetOf, presetOptions, tickPerm, type Mix, Sessions, AppTokens, UserMediaLink, DeletePersonAsk, focusAfterAsk, InviteLinks, InviteMediaPicker, NewPeopleCard, PermLine, type NewPeople, type Invite, type User, kidLabel, ratingChoices } from '#lib/accounts/index.ts';
 	import type { AskSettings, LimitKind, LimitRow, PersonQualities, QualityLine } from '#lib/requests/index.ts';
 	import { PersonFolders, QualityPicker, kindAsks, limitValue } from '#lib/requests/index.ts';
 	import { onMount } from 'svelte';
@@ -24,31 +24,11 @@
 	import { api, ApiError } from '#lib/core/api.ts';
 	import { plainMessage as message } from '#lib/core/settings.ts';
 	import { partOff } from '#lib/mediafiles/index.ts';
-	import { session, type Perm, type Role } from '#lib/core/session.svelte.ts';
+	import { session, type Perm } from '#lib/core/session.svelte.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { shownPerson } from '#lib/core/plain.ts';
 	import { ago } from '#lib/core/format.ts';
 	import { HiddenCard } from '#lib/discover/index.ts';
-
-	interface User {
-		id: number;
-		name: string;
-		role: Role;
-		state: 'active' | 'disabled' | 'locked';
-		perms: Perm[];
-		two_factor: boolean;
-		password: boolean;
-		links: { provider: string; name: string }[];
-		sso_links?: { kind: 'oidc' | 'forward_auth'; issuer: string; name: string }[];
-		created_at: string;
-		avatar?: string | null;
-		last_seen_at?: string;
-		max_rating?: string;
-		rating_country?: string;
-		off_reason?: string;
-		hidden_parts?: string[];
-		personal_view?: boolean;
-	}
 
 	const permWord = $derived<Record<Perm, string>>({
 		ask: t('settings.users.permAsk'),
@@ -138,6 +118,7 @@
 	let editMax = $state('');
 	let editHidden = $state<string[]>([]);
 	let editPersonal = $state(false);
+	let editEmail = $state('');
 	let saving = $state(false);
 	let editOpen = $state(false);
 
@@ -300,6 +281,7 @@
 		editMax = u.max_rating ?? '';
 		editHidden = [...(u.hidden_parts ?? [])];
 		editPersonal = !!u.personal_view;
+		editEmail = u.email ?? '';
 		const l = limits[u.id];
 		editLimits = {
 			movies: l?.movies_per_week == null ? '' : String(l.movies_per_week),
@@ -333,6 +315,8 @@
 		const body: Record<string, unknown> = { perms: editPerms, max_rating: editRole === 'admin' ? '' : editMax, rating_country: 'US', hidden_parts: editHidden, personal_view: editPersonal };
 		if (isOwner) body.role = editRole;
 		const u = editing;
+		// Only when it was changed here: they may have saved another one meanwhile.
+		if (editEmail.trim() !== (u.email ?? '')) body.email = editEmail.trim();
 		const row = limits[u.id];
 		if (row) {
 			// People who approve have no weekly limit to edit: their stored values go back as they are, beside the qualities.
@@ -351,6 +335,7 @@
 			}
 		}
 		if (await put(u, body, t('settings.users.saved', { name: u.name }))) editOpen = false;
+		else loadLimits(); // those were saved already
 	}
 
 	async function setState(u: User, state: 'active' | 'disabled') {
@@ -615,6 +600,11 @@
 					<legend class="label">{t('settings.users.personalView')}</legend>
 					<label class="checkline"><input type="checkbox" data-testid="edit-personal-view" bind:checked={editPersonal} /><span>{t('settings.users.personalViewText')}</span></label>
 				</fieldset>
+			{/if}
+			{#if editing.email !== undefined}
+				<Field id="edit-email" label={t('settings.users.email')} hint={t('settings.users.emailHint')}>
+					<input id="edit-email" class="input" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="person@example.com" bind:value={editEmail} />
+				</Field>
 			{/if}
 			{#if !requestsOff && limits[editing.id] && !limits[editing.id].no_limit}
 				<fieldset class="field" aria-describedby="limits-hint">
