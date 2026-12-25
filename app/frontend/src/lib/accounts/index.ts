@@ -76,6 +76,7 @@ export type { Mix, PresetId } from './presets.ts';
 export type { RecentPerson } from './recent-people.ts';
 export type { RecentWay } from './recent-people.ts';
 export type { ThemeChoice } from './theme.svelte.ts';
+export type { User } from './users.ts';
 export { motionPref, setMotionPref } from './motion-pref.svelte.ts';
 export type { MotionChoice } from './motion-pref.svelte.ts';
 export { particlesPref, setParticlesPref, setParticlesAmount } from './particles-pref.svelte.ts';
