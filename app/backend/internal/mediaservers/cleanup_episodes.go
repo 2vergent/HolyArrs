@@ -96,7 +96,7 @@ func evaluateEpisodes(r CleanupRule, s *cleanupSnap, now time.Time) []CleanupMat
 		}
 		var picked []mediafiles.CleanupEpisode
 		for _, e := range eps {
-			if k.FinishedBy != nil && (!s.watchOn || !finishedEpisode(k.FinishedBy, t, e, s, now)) {
+			if k.FinishedBy != nil && (!s.watchOn || s.watchUnread || !finishedEpisode(k.FinishedBy, t, e, s, now)) {
 				continue
 			}
 			picked = append(picked, e)
@@ -219,10 +219,18 @@ func (c *Cleanup) runEpisodes(ctx context.Context, by domain.Actor, rules []Clea
 			}
 		}
 	}
+	// Hold episode marks whose watch history is stale until the server answers (#3011).
+	held := map[int64]bool{}
+	for id, m := range marks {
+		r := byID[m.RuleID]
+		if _, ok := want[id]; !ok && r.State == "on" && !slices.Contains(res.Stopped, r.Name) && usesWatch(r.Conditions) && snap.watchUnread {
+			held[id] = true
+		}
+	}
 	var newNames []string
 	err := c.Store.Write(ctx, func(tx *sql.Tx) error {
 		for id := range marks {
-			if _, ok := want[id]; !ok {
+			if _, ok := want[id]; !ok && !held[id] {
 				if err := dropEpisodeMark(tx, id); err != nil {
 					return err
 				}
@@ -253,7 +261,7 @@ func (c *Cleanup) runEpisodes(ctx context.Context, by domain.Actor, rules []Clea
 		sort.Strings(newNames)
 		c.event(ctx, by, domain.EventCleanupMarked, fmt.Sprintf("%d episodes are leaving soon", len(newNames)), map[string]any{"episodes": newNames})
 	}
-	c.removeDueEpisodes(ctx, by, marks, byID, snap, now, res)
+	c.removeDueEpisodes(ctx, by, marks, held, byID, snap, now, res)
 	return nil
 }
 
@@ -261,7 +269,7 @@ func (c *Cleanup) runEpisodes(ctx context.Context, by domain.Actor, rules []Clea
 // due episodes in one delete per rule folder, oldest waits first. Each delete
 // counts as one title against the run's limit on titles, after the titles it
 // deleted, and the episodes have the run's limit on size of their own.
-func (c *Cleanup) removeDueEpisodes(ctx context.Context, by domain.Actor, marks map[int64]episodeMark, rules map[int64]CleanupRule, snap *cleanupSnap, now time.Time, res *CleanupRunResult) {
+func (c *Cleanup) removeDueEpisodes(ctx context.Context, by domain.Actor, marks map[int64]episodeMark, held map[int64]bool, rules map[int64]CleanupRule, snap *cleanupSnap, now time.Time, res *CleanupRunResult) {
 	if c.RemoveEpisodes == nil {
 		return
 	}
@@ -286,8 +294,8 @@ func (c *Cleanup) removeDueEpisodes(ctx context.Context, by domain.Actor, marks 
 	}
 	shows := map[[2]int64]*show{}
 	for _, m := range marks {
-		if m.LeavesAt.After(now) || !okFolder(foldersOf[m.ItemID]) {
-			continue // not due, or its Library folder is not mounted (#3009)
+		if m.LeavesAt.After(now) || held[m.ItemID] || !okFolder(foldersOf[m.ItemID]) {
+			continue // not due, held, or its Library folder is not mounted (#3009)
 		}
 		key, only := [2]int64{m.TitleID}, rules[m.RuleID].LibraryFolderID
 		if only != nil {
