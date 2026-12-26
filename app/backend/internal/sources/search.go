@@ -686,7 +686,8 @@ func jobActor(r *jobs.Run) domain.Actor { return domain.Actor{Kind: "job", ID: r
 
 // turnedDown lists names and info hashes turned down for the Slot.
 func (s *Searcher) turnedDown(ctx context.Context, slotID int64) ([]string, error) {
-	return turnedDownNames(ctx, s.Store.Read(), slotID)
+	names, err := turnedDownNames(ctx, s.Store.Read(), slotID)
+	return mediafiles.TurnedDownKeys(names), err
 }
 
 // pauseQuietly puts the Source on its back-off pause without a History line.
