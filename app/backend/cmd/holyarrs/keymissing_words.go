@@ -96,10 +96,15 @@ var keyNotInConfig = map[string]string{
 	"jv":     "HolyArrs wis nggolèki ing /config nanging ora nemokaké kunci utama ing kana. Priksa apa folder sing disambungaké menyang /config isih isi file HolyArrs lan ora dipindhah.",
 	"or":     "HolyArrs /config ଫୋଲ୍ଡରରେ ଖୋଜିଲା, କିନ୍ତୁ ସେଠାରେ କୌଣସି ମାଷ୍ଟର କୀ ପାଇଲା ନାହିଁ। ଯାଞ୍ଚ କରନ୍ତୁ ଯେ /config ସହ ମ୍ୟାପ ହୋଇଥିବା ଫୋଲ୍ଡରରେ ଏବେ ବି HolyArrs ଆପର ଫାଇଲ ଅଛି ଏବଂ ଫୋଲ୍ଡରଟି ଅନ୍ୟ ଜାଗାକୁ ଘୁଞ୍ଚାଯାଇନାହିଁ।",
 	"su":     "HolyArrs geus néangan dina /config, tapi konci utama teu kapanggih di dinya. Pariksa naha folder nu dipetakeun ka /config eusina berkas HolyArrs kénéh jeung teu dipindahkeun ka tempat séjén.",
+	"ht":     "HolyArrs te gade nan /config, li pa t jwenn okenn kle prensipal ladan. Verifye dosye ki lye ak /config la toujou gen fichye HolyArrs yo ladan epi pèsonn pa t deplase li.",
+	"ckb":    "HolyArrs لە /config گەڕا و هیچ کلیلێکی سەرەکیی لەوێ نەدۆزییەوە. دڵنیا ببەرەوە کە ئەو بوخچەیەی بە /config بەستراوەتەوە هێشتا پەڕگەکانی HolyArrs تێدایە و نەگوازراوەتەوە.",
+	"mg":     "Nijery tao amin'ny /config ny HolyArrs, nefa tsy nahita fanalahidy fototra tao. Hamarino fa mbola ao amin'ny lahatahiry mifandray amin'ny /config ny rakitry ny HolyArrs, ary tsy nafindra toerana io lahatahiry io.",
+	"gd":     "Thug HolyArrs sùil ann an /config is cha do lorg e prìomh iuchair an sin. Dèan cinnteach gu bheil faidhlichean HolyArrs fhathast sa phasgan a tha air a mhapadh gu /config, is nach deach am pasgan a ghluasad.",
+	"sd":     "HolyArrs /config ۾ ڏٺو ۽ اتي ڪابه ماسٽر چاٻي نه ملي. جانچيو ته جيڪو فولڊر /config سان ڳنڍيل آهي، تنهن ۾ HolyArrs جون فائيلون اڃا موجود آهن ۽ اهو فولڊر ڪنهن ٻئي هنڌ منتقل نه ڪيو ويو آهي.",
 }
 
 // rightToLeft are the app languages written right to left.
-var rightToLeft = map[string]bool{"ar": true, "fa": true, "he": true, "ur": true, "ps": true}
+var rightToLeft = map[string]bool{"ar": true, "fa": true, "he": true, "ur": true, "ps": true, "ckb": true, "sd": true}
 
 // keyLine is the /config line for an app language, English when there is
 // none. The page is plain text, which browsers lay out left to right, so a

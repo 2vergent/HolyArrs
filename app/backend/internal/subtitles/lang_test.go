@@ -65,6 +65,7 @@ func TestLang_FileBesideInEachNewAppLanguage(t *testing.T) {
 		{"be", "bel", "Belarusian"}, {"ga", "gle", "Irish"}, {"lb", "ltz", "Luxembourgish"}, {"mt", "mlt", "Maltese"}, {"nn", "nno", "Norwegian Nynorsk"},
 		{"eo", "epo", "Esperanto"}, {"ku", "kur", "Kurdish"}, {"ky", "kir", "Kyrgyz"}, {"lo", "lao", "Lao"}, {"tg", "tgk", "Tajik"},
 		{"as", "asm", "Assamese"}, {"ceb", "ceb", "Cebuano"}, {"jv", "jav", "Javanese"}, {"or", "ori", "Odia"}, {"su", "sun", "Sundanese"},
+		{"ht", "hat", "Haitian Creole"}, {"mg", "mlg", "Malagasy"}, {"gd", "gla", "Scottish Gaelic"}, {"sd", "snd", "Sindhi"},
 	} {
 		for _, in := range []string{c.code, c.three, c.name} {
 			if got := NormLanguage(in); got != c.code {
@@ -93,5 +94,21 @@ func TestLang_MeetsUsesRegion(t *testing.T) {
 	}
 	if len(Missing([]Want{{Language: "pt-br", HearingImpaired: HINormal}}, []Have{{Language: "pt", Place: "beside"}})) != 1 {
 		t.Error("pt-br wish met by a plain pt file")
+	}
+}
+
+// Up to 1.4.15 every Kurdish file was "ku".
+func TestLang_KurdishTakesSorani(t *testing.T) {
+	for in, want := range map[string]string{"ckb": "ckb", "ku-IQ": "ckb", "ku-Arab": "ckb", "ku-Arab-IQ": "ckb", "Sorani": "ckb", "Kurdish (Sorani)": "ckb", "ku": "ku", "kur": "ku", "ku-TR": "ku", "Kurdish": "ku"} {
+		if got := NormLanguage(in); got != want {
+			t.Errorf("%s: %q, want %q", in, got, want)
+		}
+	}
+	if !LangMatches("ku", "ckb") || LangMatches("ckb", "ku") || ThreeLetter("ckb") != "kur" || !IsBeside("Movie (2016)", "Movie (2016).ckb.srt") {
+		t.Error("Sorani beside Kurdish")
+	}
+	sorani := fileAudio{languages: []string{"ckb"}, all: true}
+	if !sorani.applies(Want{Language: "ku", Audio: AudioPresent}) || sorani.applies(Want{Language: "ku", Audio: AudioMissing}) || wideOf("ckb") != "ku" || wideOf("pt-br") != "pt" {
+		t.Error("Sorani audio and a saved Sorani file meet a Kurdish wish")
 	}
 }

@@ -153,10 +153,9 @@ describe('browserLocale', () => {
 		expect(browserLocale(['ku-TR'])).toBe('ku');
 		expect(browserLocale(['ku-Latn-TR'])).toBe('ku');
 		expect(browserLocale(['kmr'])).toBe('ku');
-		expect(browserLocale(['ku-Arab-IQ', 'ar'])).toBe('ar');
-		expect(browserLocale(['ku-IQ', 'ar'])).toBe('ar');
-		expect(browserLocale(['ku-IR', 'fa'])).toBe('fa');
-		expect(browserLocale(['ckb-IQ'])).toBe('en');
+		expect(browserLocale(['ku-Arab-IQ', 'ar'])).toBe('ckb');
+		expect(browserLocale(['ku-IQ', 'ar'])).toBe('ckb');
+		expect(browserLocale(['ckb-IQ'])).toBe('ckb');
 		expect(browserLocale(['ky-KG'])).toBe('ky');
 		expect(browserLocale(['lo-LA'])).toBe('lo');
 		expect(browserLocale(['tg-Cyrl-TJ', 'ru'])).toBe('tg');
@@ -166,6 +165,13 @@ describe('browserLocale', () => {
 		expect(browserLocale(['jw', 'id'])).toBe('jv');
 		expect(browserLocale(['or-IN'])).toBe('or');
 		expect(browserLocale(['su-Latn-ID', 'id'])).toBe('su');
+		expect(browserLocale(['ku-IR', 'fa'])).toBe('ckb');
+		expect(browserLocale(['ku-Arab'])).toBe('ckb');
+		expect(browserLocale(['ckb-Arab-IQ'])).toBe('ckb');
+		expect(browserLocale(['ht-HT', 'fr'])).toBe('ht');
+		expect(browserLocale(['mg-MG'])).toBe('mg');
+		expect(browserLocale(['gd-GB', 'en-GB'])).toBe('gd');
+		expect(browserLocale(['sd-Arab-PK', 'ur'])).toBe('sd');
 		expect(browserLocale(['xx'])).toBe('en');
 		expect(browserLocale(['xx', 'de-AT'])).toBe('de');
 	});
