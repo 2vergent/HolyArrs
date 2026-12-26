@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -51,6 +52,9 @@ type MovePlan struct {
 	fromRoot, toRoot string
 	toID             int64 // the new Library folder
 	heldOnly         bool  // from Edit: a title with no files left, whose folder stays as it is
+	joined           bool  // it goes into a folder other movies have there
+	near             neighbours
+	notes            []int64 // a scan's notes of the neighbours' files, which are no Files of this Version
 }
 
 // folderKindOf is the Library folder kind a Title kind lives in, with the
@@ -106,24 +110,39 @@ func PlanMove(ctx context.Context, db database.Querier, lister database.Lister, 
 			out = append(out, p)
 			continue
 		}
+		near, err := readNeighbours(ctx, lister, v.ID, fromLib.ID, fromLib.Path, v.FolderName)
+		if err != nil {
+			return nil, err
+		}
+		p.near = near
 		if folder != "" {
-			// Every Version has a folder of its own in a Library folder.
-			used, err := database.Select[mediafiles.Version](ctx, lister, "versions", "library_folder_id = ? AND id <> ? AND lower(folder_name) = lower(?)", to.ID, v.ID, folder)
+			// Every Version has a folder of its own in a Library folder, but
+			// movies that shared one share the new one too.
+			used, err := database.Select[mediafiles.Version](ctx, lister, "versions", "library_folder_id = ? AND id <> ? AND lower(folder_name) = lower(?) AND title_id IN (SELECT id FROM titles WHERE state != 'removed')", to.ID, v.ID, folder)
 			if err != nil {
 				return nil, err
 			}
-			if len(used) > 0 {
+			if len(used) > 0 && t.Kind == "movie" {
+				if p.joined, err = movieJoins(ctx, lister, p, used); err != nil {
+					return nil, err
+				}
+			}
+			if len(used) > 0 && !p.joined {
 				p.Blocked = ErrVersionFolder.Error()
 				out = append(out, p)
 				continue
 			}
 		}
-		files, err := database.Select[mediafiles.File](ctx, lister, "files", "version_id = ? AND state = 'present' ORDER BY id", v.ID)
+		files, err := database.Select[mediafiles.File](ctx, lister, "files", "version_id = ? AND state = 'present' ORDER BY origin = 'found' AND slot_ids = '[]', id", v.ID)
 		if err != nil {
 			return nil, err
 		}
-		found := 0
+		var notes noteCheck
 		for _, f := range files {
+			if notes.stays(p, f) {
+				p.notes = append(p.notes, f.ID)
+				continue
+			}
 			// A File's path is relative to its Library folder; what is moved is
 			// its place inside the Version folder.
 			rel, err := filepath.Rel(p.FromDir, filepath.Join(fromLib.Path, filepath.FromSlash(f.RelativePath)))
@@ -137,15 +156,21 @@ func PlanMove(ctx context.Context, db database.Querier, lister database.Lister, 
 				p.Blocked = "a File sits in a subfolder of the movie folder (" + f.RelativePath + "); a flat Library folder keeps only files at its top"
 				continue
 			}
+			taken := near.files[FolderKey(f.RelativePath, near.fold)] || v.FolderName == "" && ownedElsewhere(ctx, db, fromLib, f, 0)
+			if !taken && t.Kind == "movie" {
+				at := mediafiles.File{VersionID: v.ID, RelativePath: path.Join(folder, filepath.ToSlash(rel))}
+				taken = ownedElsewhere(ctx, db, to, at, 0)
+			}
+			if taken {
+				p.Blocked = "another title or copy in the Library has the same file: " + f.RelativePath
+				continue
+			}
 			step := MoveStep{FileID: f.ID, Origin: f.Origin, From: filepath.Join(p.FromDir, rel), To: filepath.Join(p.ToDir, rel), size: f.Size}
 			if !importer.InsideReal(p.fromRoot, step.From) || !importer.InsideReal(p.toRoot, step.To) {
 				p.Blocked = "a link leads a File outside its Library folder"
 				continue
 			}
 			p.Steps = append(p.Steps, step)
-		}
-		if found > 0 && p.Blocked == "" {
-			p.Blocked = fmt.Sprintf("%d files were found in the folder, not imported or adopted; HolyArrs never moves those", found)
 		}
 		out = append(out, p)
 	}
@@ -240,7 +265,7 @@ func (s *Service) handleMove(ctx context.Context, r *jobs.Run) error {
 		}
 		// The queue writes the Job's row again for each file, so the Steps
 		// follow once they are over.
-		notes := moveNotes{Plan: p, FromRoot: p.fromRoot, ToRoot: p.toRoot, There: d.there, Held: d.held, HeldThere: d.heldThere}
+		notes := moveNotes{Plan: p, FromRoot: p.fromRoot, ToRoot: p.toRoot, There: d.there, Held: d.held, HeldThere: d.heldThere, Shared: p.near.flagged}
 		notes.Plan.Steps = nil
 		if len(p.Steps) == 0 && len(d.held) > 0 {
 			notes.Made = folder
@@ -278,6 +303,9 @@ func (s *Service) handleMove(ctx context.Context, r *jobs.Run) error {
 			_ = r.SaveResult(done, notes.result())
 		}
 		err = s.Store.Write(done, func(tx *sql.Tx) error {
+			if err := p.leave(tx); err != nil {
+				return err
+			}
 			_, err := tx.Exec("UPDATE versions SET library_folder_id = ?, folder_name = ?, updated_at = ?, updated_by = ? WHERE id = ?",
 				int64(fid), p.ToFolderName, database.FormatTime(s.now()), ActorText(JobActor(r)), p.VersionID)
 			if err != nil {
@@ -305,7 +333,7 @@ func (s *Service) handleMove(ctx context.Context, r *jobs.Run) error {
 			left = append(left, stay...)
 			continue
 		}
-		o, l := clearOld(p, stay, false, there)
+		o, l := s.clearOld(done, p, stay, false, there)
 		others, left = others+o, append(left, l...)
 	}
 	if len(plans) == 0 {
@@ -320,7 +348,7 @@ func (s *Service) handleMove(ctx context.Context, r *jobs.Run) error {
 		}
 		moved = len(before.Plan.Steps)
 		if !heldOnly {
-			others, left = clearOld(before.Plan, left, true, there)
+			others, left = s.clearOld(done, before.Plan, left, true, there)
 		}
 		clearHeld(before.Plan.fromRoot, before.Held)
 	}
