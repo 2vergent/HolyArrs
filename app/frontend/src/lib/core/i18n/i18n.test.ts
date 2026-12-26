@@ -172,6 +172,11 @@ describe('browserLocale', () => {
 		expect(browserLocale(['mg-MG'])).toBe('mg');
 		expect(browserLocale(['gd-GB', 'en-GB'])).toBe('gd');
 		expect(browserLocale(['sd-Arab-PK', 'ur'])).toBe('sd');
+		expect(browserLocale(['ha-NG'])).toBe('ha');
+		expect(browserLocale(['ig-NG'])).toBe('ig');
+		expect(browserLocale(['so-SO'])).toBe('so');
+		expect(browserLocale(['xh-ZA'])).toBe('xh');
+		expect(browserLocale(['yo-NG'])).toBe('yo');
 		expect(browserLocale(['xx'])).toBe('en');
 		expect(browserLocale(['xx', 'de-AT'])).toBe('de');
 	});

@@ -26,7 +26,7 @@ var LanguageCodes = []string{"es", "es-419", "pt-br", "pt-pt", "fr", "de", "it",
 	"sk", "bg", "sr", "hr", "bs", "sl", "ca", "eu", "lt", "lv", "et", "is", "zh-cn", "zh-tw", "ja", "ko", "hi", "bn", "ta", "te", "ml", "id", "ms", "fil", "vi", "th", "tr", "he", "fa", "ar",
 	"ur", "ps", "mr", "gu", "kn", "pa", "ne", "si", "my", "km", "am", "sw", "zu", "af", "uz", "kk", "az", "ka", "hy", "mn", "sq", "mk", "gl", "cy", "fr-ca",
 	"be", "ga", "lb", "mt", "nn", "eo", "ku", "ky", "lo", "tg",
-	"as", "ceb", "jv", "or", "su", "ht", "ckb", "mg", "gd", "sd"}
+	"as", "ceb", "jv", "or", "su", "ht", "ckb", "mg", "gd", "sd", "ha", "ig", "so", "xh", "yo"}
 
 // Size caps for a pack: packed as sent, and unpacked.
 const (

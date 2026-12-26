@@ -254,7 +254,7 @@
 	.sx-face { display: flex; flex-direction: column; }
 	.art-hold { position: relative; flex: 1 1 0; min-height: 0; margin: 10px -24px -24px; }
 	.art-hold :global(.sx-art) { top: 0; }
-	.nm { font-size: clamp(13px, 8.8cqi, 22px); }
+	.nm { overflow-wrap: anywhere; font-size: clamp(13px, 8.8cqi, 22px); }
 	.sx-card[data-group='libraries'] .nm { font-size: clamp(18px, 9cqi, 30px); }
 	.chip { position: static; align-self: flex-start; margin-top: 8px; }
 	.art-hold :global(.sx-art) { transition: transform 700ms var(--ease-out); }

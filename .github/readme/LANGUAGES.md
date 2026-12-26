@@ -1,6 +1,6 @@
 # HolyArrs in your language
 
-This README is available in 95 languages.
+This README is available in 100 languages.
 
 | Language | Code |
 | --- | --- |
@@ -99,3 +99,8 @@ This README is available in 95 languages.
 | [Malagasy](README.mg.md) | mg |
 | [Gàidhlig](README.gd.md) | gd |
 | [سنڌي](README.sd.md) | sd |
+| [Hausa](README.ha.md) | ha |
+| [Igbo](README.ig.md) | ig |
+| [Soomaali](README.so.md) | so |
+| [isiXhosa](README.xh.md) | xh |
+| [Yorùbá](README.yo.md) | yo |

@@ -101,6 +101,11 @@ var keyNotInConfig = map[string]string{
 	"mg":     "Nijery tao amin'ny /config ny HolyArrs, nefa tsy nahita fanalahidy fototra tao. Hamarino fa mbola ao amin'ny lahatahiry mifandray amin'ny /config ny rakitry ny HolyArrs, ary tsy nafindra toerana io lahatahiry io.",
 	"gd":     "Thug HolyArrs sùil ann an /config is cha do lorg e prìomh iuchair an sin. Dèan cinnteach gu bheil faidhlichean HolyArrs fhathast sa phasgan a tha air a mhapadh gu /config, is nach deach am pasgan a ghluasad.",
 	"sd":     "HolyArrs /config ۾ ڏٺو ۽ اتي ڪابه ماسٽر چاٻي نه ملي. جانچيو ته جيڪو فولڊر /config سان ڳنڍيل آهي، تنهن ۾ HolyArrs جون فائيلون اڃا موجود آهن ۽ اهو فولڊر ڪنهن ٻئي هنڌ منتقل نه ڪيو ويو آهي.",
+	"ha":     "HolyArrs ta duba /config, amma ba ta samu babban mabuɗi a can ba. Ku tabbatar cewa babban fayil ɗin da aka haɗa da /config har yanzu na ɗauke da fayilolin HolyArrs, kuma ba a matsar da shi ba.",
+	"ig":     "HolyArrs nyochara /config ma ọ hụghị isi igodo ọ bụla ebe ahụ. Nyochaa ma folda e jikọrọ na /config ka nwere faịlụ HolyArrs, hụkwa na e bugharịghị ya.",
+	"so":     "HolyArrs wuxuu ka raadiyay /config furaha guud, mana helin. Hubi in galka ku xiran /config ay weli ku jiraan faylasha HolyArrs oo aan meel kale loo wareejin.",
+	"xh":     "I-HolyArrs ikhangele kwi-/config, kodwa ayifumananga sitshixo siyintloko apho. Hlola ukuba ifolda engqanyaniswe ne-/config isenazo iifayile ze-HolyArrs, nokuba ayishenxiswanga.",
+	"yo":     "HolyArrs wo inú /config, kò sì rí kọ́kọ́rọ́ àgbà kankan níbẹ̀. Wò ó bóyá àwọn fáìlì HolyArrs ṣì wà nínú fódà tí a so mọ́ /config, àti pé a kò gbé fódà náà lọ sí ibòmíràn.",
 }
 
 // rightToLeft are the app languages written right to left.

@@ -32,7 +32,8 @@ var languages = map[string]bool{"": true, "en": true, "es": true, "pt-br": true,
 	"be": true, "ga": true, "lb": true, "mt": true, "nn": true,
 	"eo": true, "ku": true, "ky": true, "lo": true, "tg": true,
 	"as": true, "ceb": true, "jv": true, "or": true, "su": true,
-	"ht": true, "ckb": true, "mg": true, "gd": true, "sd": true}
+	"ht": true, "ckb": true, "mg": true, "gd": true, "sd": true,
+	"ha": true, "ig": true, "so": true, "xh": true, "yo": true}
 
 // My profile: the display name each person sets for themselves. The sign-in
 // name (username) and the role are not editable here; an owner changes a

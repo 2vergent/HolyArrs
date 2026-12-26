@@ -63,6 +63,7 @@ func TestLang_FileTag(t *testing.T) {
 func TestLang_FileBesideInEachNewAppLanguage(t *testing.T) {
 	for _, c := range []struct{ code, three, name string }{
 		{"be", "bel", "Belarusian"}, {"ga", "gle", "Irish"}, {"lb", "ltz", "Luxembourgish"}, {"mt", "mlt", "Maltese"}, {"nn", "nno", "Norwegian Nynorsk"},
+		{"ha", "hau", "Hausa"}, {"ig", "ibo", "Igbo"}, {"so", "som", "Somali"}, {"xh", "xho", "Xhosa"}, {"yo", "yor", "Yoruba"},
 		{"eo", "epo", "Esperanto"}, {"ku", "kur", "Kurdish"}, {"ky", "kir", "Kyrgyz"}, {"lo", "lao", "Lao"}, {"tg", "tgk", "Tajik"},
 		{"as", "asm", "Assamese"}, {"ceb", "ceb", "Cebuano"}, {"jv", "jav", "Javanese"}, {"or", "ori", "Odia"}, {"su", "sun", "Sundanese"},
 		{"ht", "hat", "Haitian Creole"}, {"mg", "mlg", "Malagasy"}, {"gd", "gla", "Scottish Gaelic"}, {"sd", "snd", "Sindhi"},
