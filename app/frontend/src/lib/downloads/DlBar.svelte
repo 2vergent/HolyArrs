@@ -131,11 +131,17 @@
 		ro.observe(rowEl);
 		return () => ro.disconnect();
 	});
-	// The speeds come and go with the transfers: the row is fitted again only when it no longer holds them.
+	// The speeds come and go with the transfers: the row is fitted again when it no longer holds them, or when a good piece of them went and there is room to unfold.
 	let stsEl = $state<HTMLElement>();
 	$effect(() => {
 		if (!stsEl) return;
-		const ro = new ResizeObserver(() => rowEl && rowEl.scrollWidth > rowEl.clientWidth + 1 && fit());
+		let w = stsEl.offsetWidth;
+		const ro = new ResizeObserver(() => {
+			if (!stsEl || !rowEl) return;
+			const less = w - stsEl.offsetWidth;
+			w = stsEl.offsetWidth;
+			if (less > 24 || rowEl.scrollWidth > rowEl.clientWidth + 1) fit();
+		});
 		ro.observe(stsEl);
 		return () => ro.disconnect();
 	});
@@ -382,7 +388,7 @@
 	.pbn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	.pbn.ico { justify-content: center; width: 44px; padding: 0; }
 	.pbn.has { border-color: var(--line-strong); background: var(--surface-2); }
-	.fc { display: inline-grid; place-items: center; box-sizing: border-box; background: var(--text); color: var(--bg); font-variant-numeric: tabular-nums; min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); }
+	.fc { display: inline-grid; place-items: center; box-sizing: border-box; background: var(--text); color: var(--bg); min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); font-variant-numeric: tabular-nums; }
 	.dlbar .it.mt .ic { color: var(--warn-text, #f5a524); }
 	.pbn.mt { border-color: color-mix(in srgb, var(--warn-text, #f5a524) 55%, transparent); }
 	.dlbar .it.more .ic.cn, .dlbar .it.mt .ic.cn { display: inline-flex; place-items: normal; align-items: center; gap: 3px; }

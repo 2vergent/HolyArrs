@@ -735,7 +735,7 @@
 	.fl .folder:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
 	.fl-groups { display: flex; flex-direction: column; gap: 18px; }
 	.fl-group h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px 6px; }
-	.fl-group h3 .cnt { display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); font-variant-numeric: tabular-nums; min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); }
+	.fl-group h3 .cnt { display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2);  min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); font-variant-numeric: tabular-nums; }
 	.kind { display: none; }
 	.fl-head { display: none; }
 	.fl-add { display: flex; }

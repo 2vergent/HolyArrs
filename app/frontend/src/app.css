@@ -238,13 +238,12 @@ dl.facts dd {
 	align-items: center;
 	gap: 6px;
 	white-space: nowrap;
-	font-variant-numeric: tabular-nums;
 	background: var(--surface-2);
 	color: var(--text);
 	height: var(--pill-h);
 	padding: var(--pill-pad);
 	border-radius: var(--pill-r);
-	font: var(--pill-font);
+	font: var(--pill-font); font-variant-numeric: tabular-nums;
 }
 .chip::before {
 	content: '';

@@ -169,6 +169,8 @@
 	@container (max-width: 780px) {
 		.toolbar.topbar :global(.dlfind) { flex-basis: 150px; min-width: 150px; }
 		.toolbar.topbar :global(.dlfind .kb) { display: none; }
+		/* No room to hold the place of a control this view does not have: it would push the row onto two lines. */
+		.t-view :global(.size.off), .t-cols.off { display: none; }
 	}
 	@container (max-width: 1000px) {
 		.toolbar.topbar .t-tools :global(.trigger.button > span), .toolbar.topbar .t-tools :global(.trigger.button > svg:last-child), .toolbar.topbar .filter-btn :global(.trigger.button > span), .toolbar.topbar .filter-btn :global(.trigger.button > svg:last-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -194,7 +196,10 @@
 	.toolbar.topbar .t-tools { order: 5; }
 	/* Phone: the whole toolbar is one row. Count (shelf) as an icon, view, sort and filter, search, columns, select, add and the amber pair, each a 36px square; the search opens over the row. */
 	@media (max-width: 639px) {
-		.toolbar { position: relative; flex-wrap: nowrap; justify-content: space-between; gap: 2px; margin: 0 -8px; padding: 8px; }
+		/* Buttons are a full tap wide; where the row would run off the screen (very narrow, or with the amber pair) they get narrower, never lower. */
+		.toolbar { --tb: min(var(--tap), calc((100vw - 48px) / 7)); position: relative; flex-wrap: nowrap; justify-content: space-between; gap: 2px; margin: 0 -8px; padding: 8px; }
+		.toolbar:has(.t-fix > :global(*)) { --tb: min(var(--tap), calc((100vw - 136px) / 7)); }
+		.toolbar:has(.t-fix > :global(*)):has(.fn) { --tb: min(var(--tap), calc((100vw - 164px) / 7)); }
 		.t-sel, .t-add, .t-view, .filter-btn, .t-fix { display: inline-flex; }
 		.t-del { display: inline-flex; }
 		.toolbar .count { order: 0; flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -208,7 +213,7 @@
 		.t-add { order: 7; }
 		.t-fix { order: 8; }
 		.tool-gap { display: none; }
-		.toolbar :global(.ui-ibtn), .toolbar :global(.trigger.icon), .toolbar :global(.trigger.button) { flex: none; width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; justify-content: center; border-radius: var(--r-btn); background: var(--surface-2); }
+		.toolbar :global(.ui-ibtn), .toolbar :global(.trigger.icon), .toolbar :global(.trigger.button) { flex: none; width: var(--tb); height: var(--tap); min-height: var(--tap); padding: 0; justify-content: center; border-radius: var(--r-btn); background: var(--surface-2); }
 		.fn { margin: 0 6px 0 5px; }
 		.toolbar :global(.ui-ibtn.filled) { background: var(--accent-fill); }
 		.toolbar :global(.trigger.button > span), .toolbar :global(.trigger.button > svg:last-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

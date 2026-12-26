@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TitleView } from '../core/types.ts';
 import { readFilter } from './library-url.ts';
-import { activeCount, applyLayout, bulkSearchBody, folderFor, chosenColumns, columnsFor, columnSort, fitColumns, filterCounts, loadColumns, loadSaved, moveColumn, noFilter, passes, playsFarOff, sameFilter, saveColumns, saveSaved, sortLabel, sortLabels, sortsFor, sortTitles, startDir, statusCount, tableMinWidth, type FilterContext, type FilterState } from './table.ts';
+import { activeCount, applyLayout, bulkSearchBody, folderFor, chosenColumns, columnsFor, columnSort, fitColumns, rowTitleFloor, filterCounts, loadColumns, loadSaved, moveColumn, noFilter, passes, playsFarOff, sameFilter, saveColumns, saveSaved, sortLabel, sortLabels, sortsFor, sortTitles, startDir, statusCount, tableMinWidth, type FilterContext, type FilterState } from './table.ts';
 
 function memory() {
 	const m = new Map<string, string>();
@@ -401,6 +401,14 @@ describe('sortLabel', () => {
 		expect(sortLabel('next', 'artist')).toBe('Next release');
 		expect(sortLabel('next', 'show')).toBe('Next episode');
 		expect(sortLabel('release', 'movie')).toBe('Out');
+	});
+});
+
+describe('rowTitleFloor', () => {
+	it('narrows the title only when that brings the status in', () => {
+		expect(rowTitleFloor(() => true)).toBe(190);
+		expect(rowTitleFloor((w) => w <= 110)).toBe(110);
+		expect(rowTitleFloor(() => false)).toBe(190);
 	});
 });
 

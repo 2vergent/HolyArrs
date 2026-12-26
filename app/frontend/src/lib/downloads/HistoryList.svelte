@@ -176,7 +176,7 @@
 		const name = bare ? serverWords(split?.name || w.line) || extra || w.name : w.name;
 		// A failed row says "Failed" on the right, so its second line is the reason only.
 		const second = bare ? serverWords(split?.line ?? '') : (s.failed ? extra : [s.label, extra].filter(Boolean).join(' · '));
-		return { title: !bare && part ? `${name} · ${part}` : name, second, failed: s.failed, label: s.label };
+		return { title: !bare && part ? `${name} · ${part}` : name, second, failed: s.failed, needs: s.needs, label: s.label };
 	}
 	// The small cover: the title's poster, or the first letter for a row about no title.
 	function cover(r: HistoryRow, title: string) {
@@ -256,7 +256,7 @@
 	<button type="button" class="sr" class:on data-key={r.key} data-testid="history-row" data-kind={r.head.Kind} data-steps={r.steps.length ? r.events.length : undefined} aria-current={on ? 'true' : undefined} aria-controls={panelOn ? panelId : undefined} aria-expanded={inPlace ? on : undefined} onclick={() => choose(r)}>
 		{#if c}<span class="pz" class:square={c.square} aria-hidden="true"><Poster src={c.src} name={c.name} /></span>{:else}<span class="pz ini" aria-hidden="true">{initial(l.title)}</span>{/if}
 		<span class="tx"><b data-testid="history-title"><PersonText text={l.title} /></b>{#if l.second}<small><PersonText text={l.second} /></small>{/if}</span>
-		<span class="rt">{#if l.failed}<span class="fl">{l.label}</span>{/if}<time datetime={r.head.At} title={dateTime(r.head.At)}>{clock(r.head.At)}</time></span>
+		<span class="rt">{#if l.failed}<span class="fl" class:needs={l.needs}>{l.label}</span>{/if}<time datetime={r.head.At} title={dateTime(r.head.At)}>{clock(r.head.At)}</time></span>
 	</button>
 {/snippet}
 
@@ -392,6 +392,8 @@
 	time { flex: none; color: var(--text-muted); font: 500 14px/1.2 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.fl { display: inline-flex; align-items: center; gap: 6px; color: var(--fail-text); font: 600 13px/1 var(--font-ui); white-space: nowrap; }
 	.fl::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--fail); }
+	.fl.needs { color: var(--wait-text); }
+	.fl.needs::before { background: var(--wait); }
 	.chv { display: inline-flex; flex: none; margin-inline-start: auto; color: var(--text-muted); }
 	.fold { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 20px; border: 0; background: none; color: var(--text-muted); font: 600 14px/1 var(--font-ui); box-shadow: inset 0 .5px 0 color-mix(in srgb, var(--text) 10%, transparent); cursor: pointer; }
 	.fold:hover { color: var(--text); }
@@ -414,10 +416,10 @@
 	.tiles > div { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r-card); background: var(--surface-2); }
 	.tiles small { color: var(--text-muted); font: 500 13px/1.2 var(--font-ui); }
 	.tiles b { font: 700 24px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
-	.tiles .w b { color: var(--wait-text); }
+	.tiles .w b { color: var(--fail-text); }
 	.hrs { display: flex; align-items: flex-end; gap: 3px; height: 80px; }
 	.hrs i { flex: 1; min-width: 0; border-radius: 2px; background: color-mix(in srgb, var(--text) 40%, transparent); }
-	.hrs i.w { background: var(--wait); }
+	.hrs i.w { background: var(--fail); }
 	.hrl { display: flex; justify-content: space-between; margin-top: 6px; color: var(--text-muted); font: 500 12px/1 var(--font-ui); }
 	.li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 32px; font: 600 14px/1.3 var(--font-ui); }
 	.li span:last-child { color: var(--text-muted); font-weight: 500; text-align: end; }

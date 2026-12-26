@@ -411,7 +411,7 @@
 		.dpane .pact, .dpane .pcl, .dpane .pcx { order: 1; flex: none; }
 	}
 	@media (max-width: 767px) and (pointer: coarse) {
-		.tab, .xtab { position: relative; }
-		.tab::after, .xtab::after { content: ''; position: absolute; inset: -10px 0; }
+		.tab { position: relative; }
+		.tab::after { content: ''; position: absolute; inset: -10px 0; }
 	}
 </style>

@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { startWidth } from '#lib/ui/box-width.ts';
-	import { emptySearchKey } from '#lib/discover/index.ts';
+	import { emptySearchKey } from '#lib/discover/index.ts'; import { startWidth } from '#lib/ui/box-width.ts';
 	import { LibraryDialogs, LibraryRelinkDialog, LibraryRemoveDialog, LibraryList, LibrarySavedFilters, LibrarySelectBar, LibraryTagsDialog, LibraryFolderRow, LibrarySortFilter, LibraryToolbar, folderChoicesFor, anchorOf, grow, lander, linkedPeople, listWaits, createLibraryMarks, rememberMine, remembersMine, noFilter, partOff, placeGate, placeTop, reading, shrink, untilSettled, type Anchor, type View } from '#lib/mediafiles/index.ts';
 		import Icon from '#lib/ui/Icon.svelte';
 	import Chip from '#lib/ui/Chip.svelte';
@@ -98,8 +97,7 @@
 	}
 
 	// Sorted by name, the letter rail takes its strip beside the list from the first frame.
-	const railAtStart = untrack(() => sort.key === 'name' && !groupSets);
-	let listWidth = $state(startWidth(dlTop.collapsed) - (railAtStart ? 38 : 0));
+	let listWidth = $state(startWidth(dlTop.collapsed) - untrack(() => (sort.key === 'name' && !groupSets ? 38 : 0)));
 	let columns = $state<Column[]>(columnsFor('movie'));
 	let cutIds = $state<string[]>([]);
 	$effect(() => {

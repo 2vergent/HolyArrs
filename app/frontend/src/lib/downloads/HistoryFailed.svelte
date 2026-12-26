@@ -21,8 +21,11 @@
 	});
 	onMount(() => {
 		untrack(reload);
+		// A slow answer holds the list back for half a second at most.
+		const late = setTimeout(() => (ready = true), 500);
 		const stop = feed.watch(reload);
 		return () => {
+			clearTimeout(late);
 			stop();
 			ready = false;
 		};

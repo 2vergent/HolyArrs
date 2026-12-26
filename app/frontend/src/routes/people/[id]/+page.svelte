@@ -586,7 +586,7 @@
 	h1 { margin: 0; font: var(--t-large-title); font-family: var(--font-display); font-size: clamp(32px, 5vw, 60px); letter-spacing: var(--t-large-title-track); text-wrap: balance; }
 	.facts { margin: 0; color: var(--on-art-muted); font: var(--t-subhead); }
 	.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
-	.chips li { display: inline-flex; align-items: center; background: rgb(255 255 255 / .14); backdrop-filter: blur(12px); font-variant-numeric: tabular-nums; height: var(--pill-h); padding: var(--pill-pad); border-radius: var(--pill-r); font: var(--pill-font); }
+	.chips li { display: inline-flex; align-items: center; background: rgb(255 255 255 / .14); backdrop-filter: blur(12px);  height: var(--pill-h); padding: var(--pill-pad); border-radius: var(--pill-r); font: var(--pill-font); font-variant-numeric: tabular-nums; }
 	.bio { margin: 0; max-width: 72ch; font: var(--t-callout); line-height: 1.55; color: var(--on-art); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 	.bio.open { display: block; }
 	.chips li.award { color: #f5c518; }

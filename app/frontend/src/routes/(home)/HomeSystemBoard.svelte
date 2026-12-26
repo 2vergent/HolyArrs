@@ -239,7 +239,7 @@
 	.pb { grid-column: 1 / -1; display: block; height: 4px; border-radius: calc(4px * var(--radius-scale, 1)); background: var(--track); overflow: hidden; }
 	.pb i { display: block; height: 100%; border-radius: inherit; background: var(--info); }
 	.quiet { margin-top: 14px; font: var(--t-callout); color: var(--text-muted); }
-	.count { flex: none; display: grid; place-items: center; background: var(--fail); color: light-dark(#fff, #17171b); font-variant-numeric: tabular-nums; min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); }
+	.count { flex: none; display: grid; place-items: center; background: var(--fail); color: light-dark(#fff, #17171b);  min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); font-variant-numeric: tabular-nums; }
 	.count.wait { background: var(--wait); }
 	.fixes { list-style: none; margin: 10px -8px 0; padding: 0; display: flex; flex-direction: column; min-height: 0; }
 	.fixes li + li { box-shadow: inset 0 1px 0 var(--line); }

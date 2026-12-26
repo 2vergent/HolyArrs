@@ -105,7 +105,7 @@
 	.current .ic { color: var(--text); }
 	.label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; transition: opacity var(--label-dur, var(--dur-fast)) var(--ease-out) var(--label-delay, 0ms); }
 	kbd.label { flex: none; color: var(--text-muted); font: var(--t-footnote); }
-	.count { box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; flex: none; background: var(--surface-3); color: var(--text); font-variant-numeric: tabular-nums; transition: opacity var(--dur-fast) var(--ease-out); min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); }
+	.count { box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; flex: none; background: var(--surface-3); color: var(--text);  transition: opacity var(--dur-fast) var(--ease-out); min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); font-variant-numeric: tabular-nums; }
 	.flag { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--wait); }
 	.flag.bad { background: var(--fail); }
 	:global(.ui-sidebar.collapsed) .ui-sbi .flag { position: absolute; top: 6px; inset-inline-end: 8px; }

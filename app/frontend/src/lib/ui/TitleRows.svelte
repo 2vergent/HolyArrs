@@ -93,6 +93,14 @@
 	const sameKind = $derived(kind);
 	const sameTmdb = $derived(tmdb);
 	const answered = $derived(complete);
+	// The page asks for its own details again after a failure; so do the rows, once.
+	const askTwice = <T,>(path: string, signal: AbortSignal): Promise<T> =>
+		api.get<T>(path, signal).catch(async (e) => {
+			if (e?.status >= 400 && e.status < 500) throw e;
+			await new Promise((r) => setTimeout(r, 1500));
+			if (signal.aborted) throw e;
+			return api.get<T>(path, signal);
+		});
 	// Details load again whenever the title changes; the old request is cancelled.
 	$effect(() => {
 		const k = sameKind;
@@ -101,7 +109,7 @@
 		info = null;
 		if (!t) return;
 		const ctl = new AbortController();
-		api.get<Record<string, unknown>>(metaPath(k, t), ctl.signal)
+		askTwice<Record<string, unknown>>(metaPath(k, t), ctl.signal)
 			.then((raw) => (info = readInfo(k, t, raw)))
 			.catch(() => {
 			});
@@ -114,7 +122,7 @@
 		moreFrom = null;
 		if (!t) return;
 		const ctl = new AbortController();
-		api.get<{ person?: string; items?: ProviderItem[] }>(`/metadata/${k}/${encodeURIComponent(t)}/more-from`, ctl.signal)
+		askTwice<{ person?: string; items?: ProviderItem[] }>(`/metadata/${k}/${encodeURIComponent(t)}/more-from`, ctl.signal)
 			.then((r) => (moreFrom = { person: r.person ?? '', items: r.items ?? [] }))
 			.catch(() => {
 			});

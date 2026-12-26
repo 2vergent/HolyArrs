@@ -273,7 +273,7 @@
 	.sw1 .n { display: inline-flex; align-items: center; gap: 4px; }
 	.sw1 .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
 	.sw1 .dot.p { background: var(--info); }
-	.sw1 .rp { display: inline-flex; align-items: center; justify-self: start; background: var(--surface-3); color: var(--text-muted); font-variant-numeric: tabular-nums; height: var(--tag-h); padding: var(--tag-pad); border-radius: var(--tag-r); font: var(--tag-font); }
+	.sw1 .rp { display: inline-flex; align-items: center; justify-self: start; background: var(--surface-3); color: var(--text-muted); height: var(--tag-h); padding: var(--tag-pad); border-radius: var(--tag-r); font: var(--tag-font); font-variant-numeric: tabular-nums; }
 	.sw1 .rp.good { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok-text); }
 	.pt { gap: 3px; padding: 8px 0; }
 	@media (min-width: 641px) {

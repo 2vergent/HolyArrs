@@ -54,6 +54,8 @@ export function createExploreBanner(ctx: {
 	let bannerCards = $state<ExploreCard[]>([]);
 	/** The picks are on their way: the banner shows at once with placeholders, so the rows below do not jump when they land. */
 	let bannerPending = $state(false);
+	/** The picks could not be read: that says nothing about the next visit. */
+	let bannerFailed = false;
 	let bannerFor = '';
 	$effect(() => {
 		const f = favourite;
@@ -63,6 +65,7 @@ export function createExploreBanner(ctx: {
 		bannerFor = key;
 		bannerCards = [];
 		bannerPending = true;
+		bannerFailed = false;
 		// The app's own genre answer (the genre page's), never an outside call.
 		api.get<GenreAnswer>(genrePath(f.kind, f.id), ctx.gone.signal).then(
 			(a) => {
@@ -71,7 +74,7 @@ export function createExploreBanner(ctx: {
 				const seen = new Set<string>();
 				bannerCards = got.filter((c) => (seen.has(cardIdentity(c)) ? false : (seen.add(cardIdentity(c)), true)));
 			},
-			() => {}
+			() => bannerFor === key && (bannerFailed = true)
 		).finally(() => bannerFor === key && (bannerPending = false));
 	});
 	const bannerPicks = $derived(bannerCards.map(ctx.live).filter((c) => (c.kind === 'movie' || c.kind === 'show') && c.image && !ownedMark(c, ownedTitle(c, ctx.owned), ctx.who) && c.titleId === undefined).slice(0, 7));
@@ -140,7 +143,7 @@ export function createExploreBanner(ctx: {
 	const bannerOn = $derived(bannerLayout > 0 && !ctx.genreOn && ctx.type !== 'music' && !!favourite && ((bannerPending && bannerName !== '0') || bannerPicks.length >= 5));
 	const bannerHold = $derived(bannerLayout > 0 && !ctx.genreOn && ctx.type !== 'music' && !ctx.titlesLoaded && bannerName !== '0');
 	$effect(() => {
-		if (!ctx.titlesLoaded || !ctx.headLoaded || bannerPending || ctx.genreOn || ctx.type === 'music') return;
+		if (!ctx.titlesLoaded || !ctx.headLoaded || bannerPending || bannerFailed || ctx.genreOn || ctx.type === 'music') return;
 		try {
 			localStorage.setItem(bannerKey, bannerOn && favourite ? favourite.name : '0');
 		} catch {

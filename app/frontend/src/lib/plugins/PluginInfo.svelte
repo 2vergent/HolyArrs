@@ -219,7 +219,7 @@
 	.pills :global(.ui-btn:not(.primary)) { background: var(--surface-1); box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px color-mix(in srgb, var(--shade, #000) 10%, transparent); }
 	.pills :global(.ui-btn:not(.primary):hover:not(:disabled)) { background: var(--surface-2); }
 	/* Why a plugin is off: a small chip, not loose text. */
-	.schip { align-self: center; display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--wait) 14%, var(--surface-1)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--wait) 32%, var(--line)); color: var(--text); height: var(--pill-h); padding: var(--pill-pad); border-radius: var(--pill-r); font: var(--pill-font); }
+	.schip { align-self: center; display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--wait) 14%, var(--surface-1)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--wait) 32%, var(--line)); color: var(--text); min-height: var(--pill-h); padding: 4px 10px; box-sizing: border-box; border-radius: 12px; font: var(--pill-font); line-height: 1.3; }
 	.schip > span { display: inline-block; }
 	.schip > span::first-letter { text-transform: uppercase; }
 	.schip :global(svg) { flex: none; color: var(--wait); }
@@ -294,7 +294,7 @@
 	.clean.tabbed { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hd' 'bd' 'ex'; }
 	.tabbed .dhead { padding-inline-end: 48px; }
 	.a-body { grid-area: bd; display: grid; gap: var(--s-4); min-width: 0; align-content: start; }
-	.cnt { display: inline-flex; align-items: center; justify-content: center; margin-inline-start: 4px; background: var(--surface-2); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); }
+	.cnt { display: inline-flex; align-items: center; justify-content: center; margin-inline-start: 4px; background: var(--surface-2); color: var(--text-muted);  white-space: nowrap; min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); font-variant-numeric: tabular-nums; }
 	.evi details > summary { list-style: none; display: flex; gap: var(--s-2); align-items: center; cursor: pointer; min-height: 24px; }
 	.evi details > summary::-webkit-details-marker { display: none; }
 	.evi details > summary > :global(svg:last-child) { color: var(--text-muted); transition: rotate 150ms ease-out; flex: none; }

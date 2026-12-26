@@ -202,7 +202,7 @@
 		show = k;
 		sub = '';
 		remember();
-		setTimeout(() => document.querySelector('.pw.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 220);
+		setTimeout(() => document.querySelectorAll('.pw.on, .tabs .subin').forEach((el) => el.scrollIntoView({ block: 'nearest', inline: 'nearest' })), 220);
 	}
 	function chooseSub(k: string) {
 		sub = sub === k ? '' : k;
@@ -402,12 +402,15 @@
 		}
 		if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
 		// Only the pills take the arrows; the Review button and status popover keep theirs.
-		if (!(e.target as HTMLElement | null)?.closest('[data-nav]')) return;
+		const from = (e.target as HTMLElement | null)?.closest('[data-nav]');
+		if (!from) return;
 		const root = e.currentTarget as HTMLElement;
-		const list = [...root.querySelectorAll<HTMLElement>('[data-nav]')].filter((el) => !el.closest('[inert]'));
+		// The tabs and the picked tab's steps are two groups: the arrows stay in theirs, Tab goes from one to the other.
+		const list = [...root.querySelectorAll<HTMLElement>(from.matches('.stab') ? '.stab' : '.tab')];
 		let i = list.indexOf(document.activeElement as HTMLElement);
 		if (i < 0) i = list.findIndex((el) => el.matches('[role="tab"][aria-selected="true"]'));
-		const next = list[i + (e.key === 'ArrowRight' ? 1 : -1)];
+		const ahead = getComputedStyle(root).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+		const next = list[i + (e.key === ahead ? 1 : -1)];
 		if (!next) return;
 		e.preventDefault();
 		next.focus();
@@ -558,7 +561,7 @@
 <!-- The picked tab's own steps come after every tab (on a phone, on their own line), so opening them never moves a tab. -->
 {#snippet steps()}
 	{#each subs as x, i (x.key)}
-		<button type="button" role="tab" class="stab" class:on={subOn === x.key} aria-selected={subOn === x.key} tabindex={!deskBar && (subOn ? subOn === x.key : i === 0) ? 0 : -1} data-nav onclick={() => chooseSub(x.key)} data-testid="dl-subseg-item" data-key={x.key} data-count={x.count}>{x.label}<b>{x.count}</b></button>
+		<button type="button" role="tab" class="stab" class:on={subOn === x.key} aria-selected={subOn === x.key} tabindex={(subOn ? subOn === x.key : i === 0) ? 0 : -1} data-nav onclick={() => chooseSub(x.key)} data-testid="dl-subseg-item" data-key={x.key} data-count={x.count}>{x.label}<b>{x.count}</b></button>
 	{/each}
 {/snippet}
 <svelte:window onpointerdown={cols.outside} onkeydown={listKey} />

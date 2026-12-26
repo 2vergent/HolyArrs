@@ -202,6 +202,9 @@ export function fitColumns(cols: Column[], room: number, widthOf: (c: Column) =>
 	return { shown: cols.slice(0, i), cut: cols.slice(i) };
 }
 
+/** Rows: the title keeps 190px, or 110px where that is what brings the status in next to the sorted column (a tablet held upright). */
+export const rowTitleFloor = (statusFits: (title: number) => boolean): number => (!statusFits(190) && statusFits(110) ? 110 : 190);
+
 export function columnsKey(member: number | undefined, kind: LibKind): string {
 	return `holyarrs.library-columns.${member ?? 'me'}.${kind}`;
 }

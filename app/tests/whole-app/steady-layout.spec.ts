@@ -48,3 +48,21 @@ test('phone pages do not jump as they load', async ({ browser }) => {
 	}
 	await ctx.close();
 });
+
+test('the phone Library toolbar stays on the screen, with the amber music buttons too', async ({ browser }) => {
+	const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+	const page = await ctx.newPage();
+	await signIn(page, owner());
+	await page.route('**/api/v1/library/unmatched-music', (r) => r.fulfill({ json: { total: 3, artists: [{ title_id: 1, name: 'Someone', files: 3 }] } }));
+	for (const width of [320, 360, 390]) {
+		await page.setViewportSize({ width, height: 800 });
+		for (const kind of ['movie', 'artist', 'artist&status=wanted']) {
+			await page.goto(`/library?kind=${kind}`);
+			if (kind !== 'movie') await expect(page.getByTestId('unmatched-music')).toBeVisible();
+			else await expect(page.locator('.toolbar button').last()).toBeVisible();
+			const ends = await page.locator('.toolbar button:visible').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
+			expect(Math.max(...ends), `${kind} at ${width}`).toBeLessThanOrEqual(width);
+		}
+	}
+	await ctx.close();
+});

@@ -706,7 +706,7 @@
 	.up-in { font: 600 12px / 1.3 var(--font-ui); color: var(--accent-text); font-variant-numeric: tabular-nums; }
 	.up-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 	.up-name b { min-width: 0; font: 600 14px / 1.35 var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.up-tag { display: inline-flex; align-items: center; flex: none; border: 1px solid var(--line-strong); color: var(--text-muted); font-variant-numeric: tabular-nums; height: var(--tag-h); padding: var(--tag-pad); border-radius: var(--tag-r); font: var(--tag-font); }
+	.up-tag { display: inline-flex; align-items: center; flex: none; border: 1px solid var(--line-strong); color: var(--text-muted);  height: var(--tag-h); padding: var(--tag-pad); border-radius: var(--tag-r); font: var(--tag-font); font-variant-numeric: tabular-nums; }
 	.up-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font: var(--t-footnote); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 	.boxed { display: block; --gutter: 18px; padding: 18px var(--gutter) 4px; border-radius: calc(20px * var(--radius-scale)); background: linear-gradient(180deg, var(--sheet-a), var(--sheet-b)); box-shadow: var(--edge), var(--drop); }
 	/* The same card width and gap as Coming up: the row inside the box, less its padding. */

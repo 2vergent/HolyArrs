@@ -58,10 +58,28 @@ test('a progress update keeps the focused tab, and picking a tab moves nothing',
 	const tab = page.locator('[data-testid="rail-item"][data-key="progress"]');
 	const row = page.getByTestId('dl-tabrow');
 	const places = () => page.locator('[data-testid="dl-strip"] input, [data-testid="dl-strip"] button, [data-testid="rail-item"]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)));
-	const before = await places();
+	// The row fits itself once as it opens; its places count from then on.
+	let before: number[] = [];
+	await expect.poll(async () => { const now = await places(); const same = now.join() === before.join(); before = now; return same; }, { intervals: [250] }).toBe(true);
 	await tab.click();
 	await expect(tab).toHaveAttribute('aria-selected', 'true');
 	await expect.poll(places).toEqual(before);
+	// The keyboard reaches the tab's own steps: Tab goes to them, the arrows move between them.
+	await tab.focus();
+	await page.keyboard.press('Tab');
+	const steps = page.getByTestId('dl-subseg-item');
+	await expect(steps.first()).toBeFocused();
+	await page.keyboard.press('ArrowRight');
+	await expect(steps.nth(1)).toBeFocused();
+	await expect(steps.nth(1)).toHaveAttribute('aria-selected', 'true');
+	await page.keyboard.press('Escape');
+	await expect(tab).toBeFocused();
+	// On a narrow window the steps slide into view.
+	await page.setViewportSize({ width: 768, height: 800 });
+	await page.locator('[data-testid="rail-item"][data-key="done"]').click();
+	await tab.click();
+	await expect(steps.last()).toBeInViewport({ ratio: 1 });
+	await page.setViewportSize({ width: 1280, height: 720 });
 	await tab.focus();
 	await row.evaluate((el) => ((el as HTMLElement).dataset.same = 'yes'));
 	await fetch(`${qbit}/set?progress=0.72&eta=110`);
