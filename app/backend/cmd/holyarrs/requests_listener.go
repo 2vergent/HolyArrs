@@ -6,54 +6,36 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/accounts"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/logs"
 )
 
-// startRequestsListener starts an optional second listener restricted by
-// accounts.RequestsWall when c.RequestsAddr is configured.
-func startRequestsListener(ctx context.Context, c config, swap *swapHandler) (func(), error) {
+// startRequestsListener opens the requests address when one is set. It gets
+// the finished app, so the pages shown while HolyArrs starts, updates or
+// cannot start (one of them can put old data back) never appear there. An
+// address that cannot be opened is logged; the main address goes on.
+func startRequestsListener(ctx context.Context, c config, app http.Handler) (stop func()) {
 	if c.RequestsAddr == "" {
-		return func() {}, nil
+		return func() {}
 	}
 	ln, err := net.Listen("tcp", c.RequestsAddr)
 	if err != nil {
-		return nil, err
+		log.Printf("holyarrs: the requests address %s=%s cannot be opened, so it is off: %v", EnvRequestsAddr, c.RequestsAddr, err)
+		return func() {}
 	}
-	var h http.Handler = accounts.RequestsWall(swap)
-	if c.URLBase != "" {
-		h = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path != c.URLBase && !strings.HasPrefix(r.URL.Path, c.URLBase+"/") {
-				http.NotFound(w, r)
-				return
-			}
-			chk := r.Clone(r.Context())
-			chk.URL.Path = strings.TrimPrefix(r.URL.Path, c.URLBase)
-			if chk.URL.Path == "" {
-				chk.URL.Path = "/"
-			}
-			if !accounts.IsRequestsRoute(chk) {
-				w.Header().Set("Cache-Control", "no-store")
-				http.NotFound(w, r)
-				return
-			}
-			swap.ServeHTTP(w, r)
-		})
-	}
-	srv := newServer(c.RequestsAddr, h)
+	srv := newServer(c.RequestsAddr, accounts.OnRequestsAddress(app))
 	go func() {
 		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Printf("requests listener: %v", err)
+			log.Printf("holyarrs: the requests address stopped: %v", err)
 		}
 	}()
-	go func() {
-		<-ctx.Done()
+	context.AfterFunc(ctx, func() {
 		sh, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(sh)
-	}()
-	log.Printf("holyarrs: requests-only listener on %s%s", ln.Addr(), c.URLBase)
-	return func() { _ = srv.Close() }, nil
+	})
+	logs.Alwaysf("holyarrs: requests address on %s%s", ln.Addr(), c.URLBase)
+	return func() { _ = srv.Close() }
 }

@@ -114,7 +114,7 @@ func parseFlags(args []string, errOut io.Writer) (config, error) {
 	var c config
 	fs.StringVar(&c.ConfigDir, "config", "/config", "folder for the database and settings (must be on local disk)")
 	fs.StringVar(&c.Addr, "addr", ":"+defaultPort, "address to listen on ("+EnvAddr+", or "+EnvPort+" for the port only)")
-	fs.StringVar(&c.RequestsAddr, "requests-addr", env(EnvRequestsAddr, ""), "optional second listen address limited to Requests and sign-in ("+EnvRequestsAddr+")")
+	fs.StringVar(&c.RequestsAddr, "requests-addr", env(EnvRequestsAddr, ""), "optional second address to listen on, for people who only ask for titles ("+EnvRequestsAddr+")")
 	fs.StringVar(&c.SourceURL, "source-url", env("HOLYARRS_SOURCE_URL", ""), "Torznab Source to add on start (no key)")
 	fs.StringVar(&c.QbitURL, "qbittorrent-url", env("HOLYARRS_QBITTORRENT_URL", ""), "qBittorrent Web UI to add on start")
 	fs.StringVar(&c.Movies, "movies", env("HOLYARRS_MOVIES", ""), "movie Library folder to add on start")
@@ -140,7 +140,7 @@ func parseFlags(args []string, errOut io.Writer) (config, error) {
 		}
 		c.Addr = addr
 	}
-	if c.RequestsAddr != "" {
+	if c.RequestsAddr = strings.TrimSpace(c.RequestsAddr); c.RequestsAddr != "" {
 		_, port, err := net.SplitHostPort(c.RequestsAddr)
 		if err == nil {
 			err = validPort(port)
