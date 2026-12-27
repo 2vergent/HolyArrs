@@ -91,9 +91,11 @@ func (s *Searcher) Choose(ctx context.Context, releaseID, slotID int64, force bo
 			return s.chooseMany(ctx, rel, many, skipped, kind == "artist", force, nil, by)
 		}
 		if len(many) == 0 && len(skipped) > 0 {
-
 			why := []string{"nothing would gain: " + strings.Join(skipped, "; ")}
 			if !force {
+				if limit := s.handLimit(ctx, rel); limit != "" {
+					why = append(why, limit)
+				}
 				return Choice{}, &NeedsForceError{Reasons: why}
 			}
 			if open := s.unprotectedSlots(ctx, rel); len(open) > 0 {
@@ -189,6 +191,11 @@ func (s *Searcher) Choose(ctx context.Context, releaseID, slotID int64, force bo
 		if !slices.Contains(rel.MatchedSlotIDs, slotID) && len(rel.MatchedSlotIDs) > 0 {
 			overridden = append(overridden, "it was judged for another Slot")
 		}
+	}
+	if why := s.handLimit(ctx, rel); why != "" {
+		refused, overridden = true, append(overridden, why)
+	}
+	if refused {
 		if !force {
 			return Choice{}, &NeedsForceError{Reasons: overridden}
 		}
@@ -203,7 +210,9 @@ func (s *Searcher) Choose(ctx context.Context, releaseID, slotID int64, force bo
 	}
 	// The state is read again inside the write, so a copy protected or a Slot taken since the check above stops the pick.
 	err = s.Store.Write(ctx, func(tx *sql.Tx) error {
-
+		if err := handRoomTx(ctx, tx, rel.ID, force); err != nil {
+			return err
+		}
 		if _, err := freeStuckChoiceTx(ctx, tx, slotID, by); err != nil {
 			return err
 		}
@@ -713,6 +722,9 @@ func (s *Searcher) chooseMany(ctx context.Context, rel domain.Release, slots []i
 	if s.dangerousRel(ctx, rel) {
 		overridden = append(overridden, dangerousWhy)
 	}
+	if why := s.handLimit(ctx, rel); why != "" {
+		overridden = append(overridden, why)
+	}
 	if album && len(skipped) > 0 {
 		overridden = append(overridden, "the album would mix copies: "+strings.Join(skipped, "; "))
 	}
@@ -733,6 +745,9 @@ func (s *Searcher) chooseMany(ctx context.Context, rel domain.Release, slots []i
 	}
 	ch.SlotID = slots[0]
 	err := s.Store.Write(ctx, func(tx *sql.Tx) error {
+		if err := handRoomTx(ctx, tx, rel.ID, force); err != nil {
+			return err
+		}
 		for _, id := range slots {
 			if _, err := freeStuckChoiceTx(ctx, tx, id, by); err != nil {
 				return err
@@ -772,18 +787,6 @@ func (s *Searcher) chooseMany(ctx context.Context, rel domain.Release, slots []i
 	s.tellChosen(ctx, by, titleID, ch, rel.Name, data)
 	s.sendAlbum(ctx, by, nil, took[0], rel.ID)
 	return ch, nil
-}
-
-// searchedSlot is the Slot a search_slot Job looked for when it found rel, or 0.
-func searchedSlot(ctx context.Context, db *sql.DB, rel domain.Release) int64 {
-	if rel.JobID == nil {
-		return 0
-	}
-	var job domain.Job
-	if err := database.Get(ctx, db, "jobs", *rel.JobID, &job); err != nil || job.Kind != jobs.KindSearchSlot || job.Subject == nil || job.Subject.Type != "slot" {
-		return 0
-	}
-	return job.Subject.ID
 }
 
 // MagnetHash is the lower-case hex info hash a magnet link names, or "".

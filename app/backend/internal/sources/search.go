@@ -363,7 +363,7 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 			return err
 		}
 		s.publish("slot", map[string]any{"id": slotID, "state": mediafiles.SlotSearching})
-	case from == mediafiles.SlotSearching, from == mediafiles.SlotHeld && handSearch:
+	case from == mediafiles.SlotSearching, from == mediafiles.SlotHeld && (handSearch || mediafiles.WaitsForLimit(c.sl)):
 	default:
 		r.SetResult(map[string]any{"skipped": "slot is " + string(from)})
 		return nil
@@ -444,7 +444,7 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 			if err := judge(prev); err != nil {
 				return err
 			}
-			if w := s.pickWinner(ctx, prev, vs, now); w >= 0 && !stallHeld(vs[w], now) && (vs[w].Outcome == "chosen" || vs[w].Outcome == "held") {
+			if w := s.pickWinner(ctx, prev, vs, now); w >= 0 && !stallHeld(vs[w], now) && limitWhy(vs[w]) == "" && (vs[w].Outcome == "chosen" || vs[w].Outcome == "held") {
 				all, winner, answered = prev, w, 0
 				note = "picked from the last search's results"
 			}
@@ -521,7 +521,7 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 				return err
 			}
 			if !show {
-				winner = s.pickWinner(ctx, all, vs, now)
+				winner = s.unlessFollowed(ctx, slotID, vs, s.pickWinner(ctx, all, vs, now))
 			}
 			return nil
 		}
@@ -531,7 +531,7 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 			return err
 		}
 		// Nothing to take: now the kept-back Sources are asked too.
-		if !show && (winner < 0 || vs[winner].Outcome != "chosen" && vs[winner].Outcome != "held") {
+		if !show && (winner < 0 || limitWhy(vs[winner]) != "" || vs[winner].Outcome != "chosen" && vs[winner].Outcome != "held") {
 			kept, err := ask(askKept)
 			if err != nil {
 				return err
@@ -596,7 +596,7 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 			r.SetResult(result)
 			return nil
 		} else if err != nil {
-			return err
+			return s.holdFull(ctx, err, pickSlots, ids[winner], name, by)
 		}
 		result["chosen_release_id"] = ids[winner]
 		data := map[string]any{"release_id": ids[winner]}
@@ -617,8 +617,8 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 			return err
 		}
 		result["held_release_id"] = ids[winner]
-		s.addEvent(ctx, by, &jobID, ti.ID, slotID, EventReleaseHeld, "Holding "+name, noted(map[string]any{"release_id": ids[winner]}, note))
-		s.publish("slot", map[string]any{"id": slotID, "state": mediafiles.SlotHeld, "reason": "holding " + name})
+		s.addEvent(ctx, by, &jobID, ti.ID, slotID, EventReleaseHeld, "Holding "+name, noted(heldData(ids[winner], vs[winner]), note))
+		s.publish("slot", map[string]any{"id": slotID, "state": mediafiles.SlotHeld, "reason": holdingWhy(name, vs[winner])})
 		r.SetResult(result)
 	default:
 		reason := fmt.Sprintf("no Release passed the Pick rules (%d found, %d refused)", len(all), refused)
