@@ -764,7 +764,9 @@ func serve(ctx context.Context, c config, o runOpts) error {
 	// The first start of a new version brings the language packs up to date
 	// before the app opens, so people keep seeing their language.
 	keepLanguages(ctx, langs, func() []string { return accounts.AccountLanguages(ctx, s.Read()) })
-	swap.set(configured(ctx, routes(a, c), a, au, s, configFile))
+	app := configured(ctx, routes(a, c), a, au, s, configFile)
+	swap.set(app)
+	defer startRequestsListener(ctx, c, app)()
 	logs.Alwaysf("holyarrs %s: config %s, listening on %s%s", version, c.ConfigDir, ln.Addr(), c.URLBase)
 	if o.ready != nil {
 		o.ready(reg, ln.Addr().String())
