@@ -493,9 +493,8 @@
 		};
 	});
 
-	// Which parts are on: asked on page changes and every minute.
+	// Which parts are on: asked at sign-in and every minute; Settings > Parts asks again after a switch.
 	$effect(() => {
-		void path;
 		if (session.s.state !== 'signed_in') return;
 		void refreshParts();
 		return pollVisible(refreshParts, 60_000);
@@ -504,22 +503,25 @@
 	// Requests counts: asks waiting for people who approve, else unread messages. A derived flag, so the Parts answer arriving does not ask a second time.
 	const inboxOn = $derived(session.s.state === 'signed_in' && allowed('wishlist') && !offPartName(partsNow.answer, '/requests'));
 	$effect(() => {
-		void path;
 		if (!inboxOn) return;
 		void refreshInbox();
-		return pollVisible(refreshInbox, 60_000);
+		// Removing many sends one message each: read once when they stop.
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const soon = () => (clearTimeout(timer), (timer = setTimeout(() => void refreshInbox(), 400)));
+		const offs = [live.on('ask', soon), live.on('ask_removed', soon)];
+		const stop = pollVisible(refreshInbox, 60_000);
+		return () => (offs.forEach((off) => off()), clearTimeout(timer), stop());
 	});
 
 	// Movies that need a decision (staff only), shown on Downloads.
 	const decisionsOn = $derived(session.s.state === 'signed_in' && allowed('manage_library'));
 	$effect(() => {
-		void path;
 		if (!decisionsOn) return;
 		void refreshDecisions();
-		const off = live.on('slot', () => void refreshDecisions());
+		const offs = ['slot', 'title'].map((t) => live.on(t, () => void refreshDecisions()));
 		const stop = pollVisible(refreshDecisions, 60_000);
 		return () => {
-			off();
+			offs.forEach((off) => off());
 			stop();
 		};
 	});
