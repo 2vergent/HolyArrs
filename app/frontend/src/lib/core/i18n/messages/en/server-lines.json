@@ -768,6 +768,8 @@
 	"server.migrate.already-in-the-library": "already in the Library",
 	"server.migrate.already-in-the-library-quality": "already in the Library; the quality of {n} files was updated",
 	"server.migrate.moved-before": "imported before",
+	"server.migrate.the-old-app-s-seeding-goal": "the old app's seeding goal is not brought over",
+	"server.migrate.its-limits-or-what-it-is": "its limits or what it is used for differ from Prowlarr and stay as they are here",
 	"server.migrate.moved-before-quality": "imported before; the quality of {n} files was updated",
 	"server.migrate.finished-failed-or-turned-down-requests": "{left} finished, failed or turned-down requests were left out",
 	"server.migrate.a-library-folder-at": "a {kind} Library folder at {path}",

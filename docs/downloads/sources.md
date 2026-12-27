@@ -158,7 +158,7 @@ Keys and proxy passwords are stored encrypted and shown hidden. Moving an Indexe
 
 <details class="ha-more"><summary>Health page and what is kept</summary>
 
-An Indexer can be **Working** and still be close to a limit. **Settings > Indexers** and its **Health** page say why and name the Indexer. If none is monitored or searched automatically, turn on **RSS monitoring** or **Automatic searches** for at least one.
+An Indexer can be **Working** and still be close to a limit. Calls made before HolyArrs restarted still count. **Settings > Indexers** and its **Health** page say why and name the Indexer. If none is monitored or searched automatically, turn on **RSS monitoring** or **Automatic searches** for at least one.
 
 **Health** on an Indexer shows its state and last answer, average response time, calls, failures and picked Releases per day over 7, 14, 30 or 90 days, and recent calls.
 
