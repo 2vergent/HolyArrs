@@ -18,6 +18,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/jobs"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/outbound"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/importer"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/updates"
 )
@@ -57,6 +58,18 @@ func launchUpdate(c config) {
 	updateRun = updates.StartRun(c.ConfigDir, version, updates.Watchdog, nil)
 }
 
+// announceRestart tells everyone with a page open that HolyArrs restarts on
+// another version, so the page says so and comes back by itself.
+func announceRestart(hub *webserver.LiveHub, in *updates.Installer) func(updates.Progress) {
+	return func(p updates.Progress) {
+		to := p.Version
+		if p.Back {
+			to = in.Previous(version)
+		}
+		hub.PublishTo("update", map[string]any{"from": version, "to": to, "back": p.Back}, func(webserver.LiveViewer) bool { return true })
+	}
+}
+
 // wireInstaller gives the update check its installer. stop ends serve; the
 // returned flag tells serve the stop is a version switch.
 func wireInstaller(c config, s *database.Store, uc *updates.Checker, bm *backups.Manager, stop func()) *atomic.Bool {
@@ -85,8 +98,15 @@ func wireInstaller(c config, s *database.Store, uc *updates.Checker, bm *backups
 			if err != nil {
 				n = 0
 			}
-			if n += importer.ByHandRunning(); n == 0 {
+			hand := importer.ByHandRunning()
+			if n += hand; n == 0 {
 				return ""
+			}
+			if n == 1 {
+				if t := importer.RunningTitle(context.Background(), s.Read()); t != "" {
+					return t
+				}
+				return "an import"
 			}
 			return fmt.Sprintf("%d imports", n)
 		},
