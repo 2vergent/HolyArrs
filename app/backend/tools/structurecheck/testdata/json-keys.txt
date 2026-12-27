@@ -767,6 +767,7 @@ exclusions
 exec_error
 exists
 expected
+experimental
 expires
 expires_at
 expires_in
