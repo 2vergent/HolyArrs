@@ -50,7 +50,7 @@ A pattern that cannot work, such as a track pattern without `{track}` or a movie
 
 HolyArrs matches a file to a track by name first: a track number (`03`, `1-03`, or `103` on a two-disc album), a disc folder (`CD2`, `Disc 2`) and the track name.
 
-It reads the file's tags (the title, track and disc numbers of FLAC and MP3 files) only when:
+It reads the file's tags (the title, track and disc numbers of FLAC, MP3, M4A, Opus and Ogg Vorbis files) only when:
 
 - the name has no number and no track name,
 - two tracks share a name, or
