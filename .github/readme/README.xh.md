@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Abaxhasi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.15: iifayile zakho zihlala zikhuselekile, kwaye kukho iilwimi ezintlanu ezintsha.** Xa ukushenxiswa kwefayile okanye uphuculo luphazamiseka phakathi, awusalahlekelwa yifayile. Imigaqo ethi “Zange ibukelwe” ibala ukususela kumhla wokufika kwefayile, kwaye i-app ngoku ikwathetha isiBelarusian, isi-Irish, isiLuxembourgish, isiMaltese nesiNorwegian Nynorsk. [Bona okutsha](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.16: iilwimi ezili-100, imigaqo yokucoca ekhuseleke ngakumbi, neeLayibrari ezinkulu ezikhawuleza ngakumbi.** Imigaqo yokucoca iyalinda kwaye ayicimi nto xa idrayivu okanye iseva yemidiya ingaqhagamshelwanga. IiLayibrari ezinkulu zivuleka kwaye ziskrolwa ngokukhawuleza ngakumbi, yaye iisayithi ezintsha ze-indexer ngoku zivela ngokuzenzekelayo. [Bona okutsha](https://holyarrs.com/whats-new/)
 
 > Zonke iiposta, iitreyila nemilinganiselo ekwi-HolyArrs yakho zivela kwiseva endiyiqhubayo nendiyihlawulela ngokwam, ukuze ihlale isimahla kuye wonke umntu. Ukuba i-HolyArrs yenze ubusuku bakho beemuvi bamnandi nangakumbi, inkxaso yakho igcina izibane zikhanya kuthi sonke 💛
 >

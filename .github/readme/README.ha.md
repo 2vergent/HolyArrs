@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Masu ba da tallafi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.15: fayilolinku na nan lafiya, kuma an ƙara sabbin harsuna biyar.** Idan aka katse matsar da fayil ko haɓaka shi, ba za ku ƙara rasa fayil ba. Ƙa'idojin “Ba a taɓa kalla ba” na fara ƙirga daga ranar da fayil ya iso. Yanzu kuma ana iya amfani da manhajar da harsunan Belarusanci, Irish, Luxembourgish, Maltanci da Norwegian Nynorsk. [Ku ga abin da ke sabo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.16: harsuna 100, ƙa'idojin tsaftacewa da suka fi aminci, da manyan Laburarori da suka fi sauri.** Idan ba a haɗa faifai ba ko an kasa haɗawa da sabar media, ƙa'idojin tsaftacewa za su jira, ba za su goge komai ba. Manyan Laburarori sun fi saurin buɗewa da gungurawa, kuma yanzu sabbin shafukan indexer na bayyana da kansu. [Ku ga abin da ke sabo](https://holyarrs.com/whats-new/)
 
 > Kowace fosta, kowane trailer da kowane maki a HolyArrs ɗinku na zuwa ne daga sabar da nake gudanarwa kuma nake biyan kuɗinta da kaina, don kowa ya ci gaba da amfani da ita kyauta. Idan HolyArrs ta ƙara wa daren kallon fim ɗinku daɗi, tallafinku zai taimaka sabar ta ci gaba da aiki domin mu duka 💛
 >

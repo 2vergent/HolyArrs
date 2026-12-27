@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsor"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.15: berkas anjeun tetep aman, jeung aya lima basa anyar.** Mun berkas keur dipindahkeun atawa diganti ku salinan nu leuwih alus tuluy kapegat di tengah jalan, ayeuna berkasna moal leungit. Aturan “Can kungsi dilalajoan” ayeuna ngitung ti poé berkasna datang, jeung aplikasina ayeuna ogé bisa dipaké dina basa Bélarus, Irlandia, Luksemburg, Malta jeung Norwégia Nynorsk. [Tingali naon nu anyar](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.16: aya 100 basa, aturan beberesih leuwih aman, jeung Pustaka gedé leuwih gancang.** Mun disk keur teu nyambung atawa server média teu bisa dihubungi, aturan beberesih nungguan heula jeung moal ngahapus nanaon. Pustaka gedé ayeuna leuwih gancang dibuka jeung digésér, sarta situs indexer anyar ayeuna némbongan sorangan. [Tingali naon nu anyar](https://holyarrs.com/whats-new/)
 
 > Unggal poster, trailer jeung peunteun di HolyArrs anjeun asalna ti server nu dijalankeun jeung dibayar ku kuring sorangan, sangkan tetep gratis pikeun kabéh jalma. Mun peuting lalajo pilem di imah anjeun jadi leuwih pikaresepeun ku ayana HolyArrs, sponsor mantuan sangkan serverna tetep hurung pikeun urang kabéh 💛
 >

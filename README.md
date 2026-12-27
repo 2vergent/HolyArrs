@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.15: your files stay safe, and five new languages.** A move or an upgrade that gets cut off no longer costs you a file, Never watched rules count from the day a file arrived, and the app now also speaks Belarusian, Irish, Luxembourgish, Maltese and Norwegian Nynorsk. [See what's new](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.16: 100 languages, safer clean-up rules, and faster large Libraries.** Clean-up rules wait while a drive or a media server is away, large Libraries open and scroll faster, and new indexer sites now show up by themselves. [See what's new](https://holyarrs.com/whats-new/)
 
 > Every poster, trailer and score in your HolyArrs comes from a server I run and pay for myself, so it stays free for everyone. If HolyArrs made movie night a little better, a sponsor keeps the lights on for all of us 💛
 >
