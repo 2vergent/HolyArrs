@@ -152,8 +152,8 @@ test('the posters behind Settings come from the newest titles, not the whole Lib
 	);
 	await page.goto('/settings');
 	const posters = page.locator('[data-poster-wall] img');
-	await expect(posters.first()).toHaveAttribute('src', '/api/v1/artwork/bbbb.jpg?size=500');
-	await expect(posters.nth(1)).toHaveAttribute('src', '/api/v1/artwork/aaaa.jpg?size=500');
+	await expect(posters.first()).toHaveAttribute('src', '/api/v1/artwork/bbbb.jpg?size=250');
+	await expect(posters.nth(1)).toHaveAttribute('src', '/api/v1/artwork/aaaa.jpg?size=250');
 	expect(whole).toEqual([]);
 });
 
