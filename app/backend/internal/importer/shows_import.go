@@ -48,17 +48,14 @@ func (im *Importer) importShow(ctx context.Context, d domain.Download, dr domain
 			delete(waiting, id)
 		}
 	}
-	liveAny := false
-	for _, ss := range slots {
-		liveAny = liveAny || ss.live
-	}
+	liveAny := anyLive(slots)
 	if !dryRun && !liveAny && len(waiting) > 0 {
 		if err := reopenPack(ctx, im.Store, d.ID); err != nil {
 			return nil, err
 		}
 		return nil, ErrPackWaiting
 	}
-	if !dryRun && !liveAny {
+	if !dryRun && !liveAny && !im.doneEarly(ctx, d, dr, ti) {
 		return nil, im.noneLive(ctx, d, dr, early)
 	}
 	var lf mediafiles.LibraryFolder
@@ -157,6 +154,9 @@ func (im *Importer) importShow(ctx context.Context, d domain.Download, dr domain
 		}
 		plan = PlanTracks(cands, at)
 	} else {
+		if err := im.joinWanted(ctx, showJoin{d: &d, dr: dr, t: &t, root: root, cands: cands, ver: ver, ti: ti, items: items, slotOf: slotOf, slots: slots, early: early, dryRun: dryRun, by: by}); err != nil {
+			return nil, err
+		}
 		t.videosComing, t.seen = videosComing(d, cands, early), seenCands(d)
 		t.oneVideo = videoFiles(cands)+t.videosComing == 1
 		plan = PlanEpisodes(cands, t)
