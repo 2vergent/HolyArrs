@@ -356,8 +356,7 @@ func PlanShowAdoptFrom(ctx context.Context, db library.Reader, shows metadata.Sh
 // the folder is kept as it is and its videos become adopted Files of the
 // episodes their names give.
 type ShowAdoption struct {
-	FolderName  string
-	LibraryPath string
+	FolderName string
 	// SeasonsDiffer leaves every file for the person to place (leftover
 	// reason seasons_differ): the old app numbers the seasons differently.
 	SeasonsDiffer bool
@@ -421,7 +420,7 @@ func adoptEpisodesTx(ctx context.Context, tx *sql.Tx, v mediafiles.Version, keep
 		p := releasename.Parse(release, releasename.Hints{Size: af.Size, Show: true})
 		info, ok := a.inspected[af.Path]
 		if !ok {
-			info = adoptFileInfo(a.LibraryPath, af, false, "")
+			info = adoptFileInfo("", af, false, "") // what the name says, no file is read
 		}
 		judge := mediafiles.JudgeName(release, info)
 		if judge != release {
@@ -482,7 +481,7 @@ func (s *Service) adoptShowOne(ctx context.Context, lf mediafiles.LibraryFolder,
 	if err != nil {
 		return r, err
 	}
-	a := &ShowAdoption{FolderName: c.Folder, LibraryPath: lf.Path}
+	a := &ShowAdoption{FolderName: c.Folder}
 	seasons, keepHave := c.Seasons, c.Seasons == library.SeasonsHave
 	if keepHave {
 		seasons = library.SeasonsFuture
@@ -645,7 +644,7 @@ func (s *Service) recordFoundEpisodes(ctx context.Context, lf mediafiles.Library
 		}
 		if len(slotIDs) > 0 && len(slotIDs) == len(af.Keys) {
 			linked := false
-			a := &ShowAdoption{FolderName: v.FolderName, LibraryPath: lf.Path,
+			a := &ShowAdoption{FolderName: v.FolderName,
 				inspected: map[string]map[string]any{af.Path: adoptFileInfo(lf.Path, af, true, mediafiles.OriginalLanguageOf(ctx, s.Store.Read(), v.ID))}}
 			err := s.Store.Write(ctx, func(tx *sql.Tx) error {
 				var stale []int64
