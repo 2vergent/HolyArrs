@@ -109,7 +109,7 @@ func (c *Client) siteSearch(ctx context.Context, q Query, observer func(string, 
 	if card := siteCard(c.cfg.Site); card != nil && card.SearchText == "episode_number" && !q.feed {
 		if b, ok, _ := cardRequest(card, base, q, c.cfg.APIKey); ok {
 			if items, ok := c.answerAgain(b.URL); ok {
-				return items, nil
+				return markSameSize(items), nil
 			}
 		}
 	}
@@ -122,7 +122,7 @@ func (c *Client) siteSearch(ctx context.Context, q Query, observer func(string, 
 	if observer != nil && ctx.Err() == nil {
 		observer(op, time.Since(start), err)
 	}
-	return items, err
+	return markSameSize(items), err
 }
 
 func (c *Client) siteCall(ctx context.Context, base, text string, q Query) ([]Item, error) {

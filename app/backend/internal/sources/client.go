@@ -529,6 +529,10 @@ type Item struct {
 	Published    time.Time
 	InfoHash     string
 	Files        int
+	// Fake says why the listing cannot be true, once that is known; see refuseFake.
+	Fake string
+	// MagnetName is the name in the magnet of a Source that links to a download address.
+	MagnetName string
 	// InfoURL is the release's own page on the Source; "" when it gives none.
 	InfoURL string
 	// TVDB, TMDb and IMDb are the ids the Source gives for the release's
@@ -699,7 +703,7 @@ func (c *Client) items(body []byte) ([]Item, error) {
 	for n := range items {
 		items[n].Link = fullLink(c.cfg.URL, c.cfg.Format, items[n].Link)
 	}
-	return items, nil
+	return markSameSize(items), nil
 }
 
 // fullLink completes a link that names no server from its Source's address.
