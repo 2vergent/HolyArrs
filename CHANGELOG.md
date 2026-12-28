@@ -58,7 +58,9 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 - Downloads: the column headers show again on a wide screen, so you can sort, resize, reorder and pick columns. ([#3238](https://github.com/HolyArrs/HolyArrs/pull/3238), [#3303](https://github.com/HolyArrs/HolyArrs/pull/3303), [#3224](https://github.com/HolyArrs/HolyArrs/issues/3224)) [@TomasGalvao] [@wai-lau]
 - Downloads: the status tabs have no grey strip behind them and line up with the table. ([#3304](https://github.com/HolyArrs/HolyArrs/pull/3304))
 - Custom CSS now loads, applies as soon as you save it, and stays off in safe mode. ([#3278](https://github.com/HolyArrs/HolyArrs/pull/3278), [#3300](https://github.com/HolyArrs/HolyArrs/pull/3300), [#3264](https://github.com/HolyArrs/HolyArrs/issues/3264)) [@diegope] [@penica]
-- Accounts: importing people and setting request limits follow the same rules as the People page.
+### Security
+- Import: only the owner can keep somebody as admin in an import from Seerr or Overseerr, and an admin can't hand out permissions they don't have. ([GHSA-h35f-gj2x-6q62](https://github.com/HolyArrs/HolyArrs/security/advisories/GHSA-h35f-gj2x-6q62)) [@mandopatriot]
+- Accounts: only the owner can change the request limits, qualities and folders of an admin or the owner. ([GHSA-x87c-php2-83g9](https://github.com/HolyArrs/HolyArrs/security/advisories/GHSA-x87c-php2-83g9)) [@mandopatriot]
 ### Plugins
 - Fidelity is updated to 1.4.0. ([HolyArrs-Plugins#12](https://github.com/HolyArrs/HolyArrs-Plugins/pull/12)) [@atocqueville]
 - Postarr is updated to 1.0.2. ([HolyArrs-Plugins#13](https://github.com/HolyArrs/HolyArrs-Plugins/pull/13)) [@ArChAnG3LsFuRy]
