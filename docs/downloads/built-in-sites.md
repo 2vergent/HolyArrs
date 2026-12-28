@@ -49,6 +49,10 @@ New sites can show up in HolyArrs without an update. HolyArrs reads a signed lis
 
 A site you already added keeps the **Address** and limits you set, also when its entry on the list changes. One exception: when a site moved for good, HolyArrs uses its new address in place of the old one.
 
+## Sites that ask only for a key
+
+Some sites on the list are sites HolyArrs knows by name and reads as Torznab, Newznab, UNIT3D or RSS. Choose one in **Add an Indexer**, paste the key it asks for, and save. The address is filled in for you, and the form says where to find the key when the site's entry does. A Usenet site needs a Usenet Downloader. An RSS site shows only its newest releases, so it can't be searched.
+
 ## Suggested sites
 
 With no Indexers yet, **Settings > Indexers** and the first run setup show **Suggested sites**: Knaben, The Pirate Bay, YTS, EZTV, Nyaa and SubsPlease. They need no account. Press one to add it; HolyArrs tests it right away.
