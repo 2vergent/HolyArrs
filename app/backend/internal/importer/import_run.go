@@ -225,14 +225,11 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 		sl, ver = s2, v2 // with the item: Keep up to date may be off by now
 	}
 	cands = append(cands, unpacked...)
-	relName := ""
-	if d.ReleaseID != nil {
-		_ = db.QueryRowContext(ctx, "SELECT name FROM releases WHERE id = ?", *d.ReleaseID).Scan(&relName)
-	}
 	t := Target{LibraryPath: lf.Path, FolderName: folder, TitleID: ti.ID, TitleName: ti.Name, Aliases: OtherNames(ti), Year: year, SlotIDs: d.SlotIDs, IDs: ti.SourceIDs, Naming: &ns, Edition: ver.Edition,
-		ReleaseName: relName, Protocol: dr.Protocol, OriginalLanguage: ti.Original()}
+		Protocol: dr.Protocol, OriginalLanguage: ti.Original()}
+	t.readGrab(ctx, im.Store, d.ReleaseID)
 	t.oneVideo = videoFiles(cands, t.names()...) == 1
-	if relName != "" {
+	if t.ReleaseName != "" {
 		if t.Others, err = otherTitles(ctx, db, "movie", ti.ID); err != nil {
 			return nil, err
 		}
@@ -254,7 +251,7 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 	if ti.OriginalLanguage != nil {
 		original = *ti.OriginalLanguage
 	}
-	up, err := checkUpgrade(ctx, db, sl, ver, d, root, plan, cands, im.refuseFakes(ctx, db).sparingHandPicks(ctx, im.Store, d.ReleaseID, by), minutes, original, t.names()...)
+	up, err := checkUpgrade(ctx, db, sl, ver, d, dr, root, plan, cands, im.refuseFakes(ctx, db).sparingHandPicks(ctx, im.Store, d.ReleaseID, by), minutes, original, t.names()...)
 	if err != nil {
 		return nil, err
 	}
@@ -482,7 +479,7 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 	slotTo, reason := mediafiles.SlotNeedsADecision, waitForFiles(d, im.nothingPlaced(dr, d.FilesSeen, plan), time.Now())
 	if why := notPlacedWhy(root, plan, imp.Result); why != "" {
 		reason = why
-	} else if why := im.unseenWhy(dr, d.SavePath, relName, d.FilesSeen, root, rootOK, plan, len(cands) == 0); why != "" {
+	} else if why := im.unseenWhy(dr, d.SavePath, t.ReleaseName, d.FilesSeen, root, rootOK, plan, len(cands) == 0); why != "" {
 		reason = why
 	}
 	if unpackWhy != "" {

@@ -402,17 +402,18 @@ func (m *Manager) backToCards(ctx context.Context, again map[int64]string, by do
 
 // readFilesAgain reads the files of a finished download that has no file
 // list, the way the first read did, and stores them: the folder may be there
-// now that a path pair, a mount or a permission was fixed. With nothing to
-// read it keeps only the folder the read found, and drops a list that names a
-// folder as one file. It reports whether it needed the Downloader and got no
-// answer.
+// now that a path pair, a mount or a permission was fixed. A list with a file
+// switched off before it was finished is read again too: it may be on and
+// complete by now. With nothing to read it keeps only the folder the read
+// found, and drops a list that names a folder as one file. It reports whether
+// it needed the Downloader and got no answer.
 func (m *Manager) readFilesAgain(ctx context.Context, d domain.Download, gaveUp *atomic.Bool) (unanswered bool) {
 	var dr domain.Downloader
 	if err := database.Get(ctx, m.Store.Read(), "downloaders", d.DownloaderID, &dr); err != nil || dr.Removed {
 		return false
 	}
 	stale := folderAsFile(d, dr)
-	if len(d.FilesSeen) > 0 && !stale {
+	if len(d.FilesSeen) > 0 && !stale && !importer.SwitchedOff(d, dr) {
 		return false
 	}
 	e, err := m.engine(ctx, dr)
@@ -444,7 +445,7 @@ func (m *Manager) readFilesAgain(ctx context.Context, d domain.Download, gaveUp 
 	// A read its time limit cut short may hold half the files: none are stored.
 	// A folder above the stored one is what a drive that is away leaves.
 	moved := j.SavePath != "" && !strings.HasPrefix(d.SavePath, j.SavePath)
-	if len(j.Files) == 0 && !stale && !moved || ctx.Err() != nil {
+	if len(j.Files) == 0 && !stale && (!moved || len(d.FilesSeen) > 0) || ctx.Err() != nil {
 		return false
 	}
 	seen := make([]domain.SeenFile, len(j.Files))
@@ -460,7 +461,7 @@ func (m *Manager) readFilesAgain(ctx context.Context, d domain.Download, gaveUp 
 		}
 		var now domain.Download
 		// No disk is read here: a hung mount would hold the write lock.
-		if err := database.Get(ctx, tx, "downloads", d.ID, &now); err != nil || len(now.FilesSeen) > 0 && !(stale && slices.Equal(now.FilesSeen, d.FilesSeen)) {
+		if err := database.Get(ctx, tx, "downloads", d.ID, &now); err != nil || len(now.FilesSeen) > 0 && !slices.Equal(now.FilesSeen, d.FilesSeen) {
 			return err
 		}
 		if j.SavePath != "" {

@@ -14,12 +14,6 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
-// matchedByID says a stored Release was matched by the id its Source gave.
-func matchedByID(rel domain.Release) bool {
-	_, ok := idReason(rel, "pass")
-	return ok
-}
-
 // idReason is what a stored Release's verdict says of the id its Source gave.
 func idReason(rel domain.Release, effect string) (string, bool) {
 	reasons, _ := rel.Verdict["reasons"].([]any)
@@ -36,7 +30,7 @@ func idReason(rel domain.Release, effect string) (string, bool) {
 // (its year is not the show's, or another show has its name), unless it was
 // matched by the Source's id.
 func (s *Searcher) heldShowMiss(ctx context.Context, sl mediafiles.Slot, rel domain.Release) bool {
-	if matchedByID(rel) {
+	if mediafiles.MatchedByID(rel) {
 		return false
 	}
 	db := s.Store.Read()

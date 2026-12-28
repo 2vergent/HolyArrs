@@ -75,7 +75,7 @@ func foundAgain(rel domain.Release, src domain.Source) found {
 	}
 	it.readStored(rel.Parsed, src)
 	why, _ := idReason(rel, "fail")
-	return found{src: src, item: it, relID: rel.ID, byID: matchedByID(rel), otherID: why}
+	return found{src: src, item: it, relID: rel.ID, byID: mediafiles.MatchedByID(rel), otherID: why}
 }
 
 // feedLosers finds the stored Releases of RSS Sources that lost a pick for one

@@ -21,3 +21,10 @@ func TrackFileLeft(ctx context.Context, db *sql.DB, downloadID int64, slotIDs []
 			AND `+SlotKeptSQL("it.keep_up_to_date = 1")+`)`, downloadID, slotList(slotIDs)).Scan(&left)
 	return left, err
 }
+
+// TracksOnly says every Slot in slotIDs, of at least one, is a music track.
+func TracksOnly(ctx context.Context, db *sql.DB, slotIDs []int64) (only bool, err error) {
+	err = db.QueryRowContext(ctx, `SELECT COUNT(*) > 0 AND SUM(it.kind != 'track') = 0 FROM slots s JOIN items it ON it.id = s.item_id
+		WHERE s.id IN (SELECT value FROM json_each(?1))`, slotList(slotIDs)).Scan(&only)
+	return only, err
+}

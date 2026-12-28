@@ -85,6 +85,12 @@ func webURL(raw string) string {
 
 func (b *builder) indexers(s *Snapshot) {
 	b.cover("indexers", "indexer_proxies")
+	profiles := map[int64]map[string]any{}
+	for _, p := range s.AppProfiles {
+		if id := num(anyKey(p, "id")); id > 0 {
+			profiles[id] = p
+		}
+	}
 	for i, px := range s.IndexerProxies {
 		b.not(GroupSources, b.from("indexer_proxies", i), px.Name, "HolyArrs sets one proxy address per Source; set it on the Sources that used it")
 	}
@@ -133,15 +139,24 @@ func (b *builder) indexers(s *Snapshot) {
 		if format == "newznab" || ix.Protocol == "usenet" {
 			protocol = "usenet"
 		}
-		sp := &SourcePlan{Format: format, Protocol: protocol, URL: u, Kinds: sourceKinds(s.Kind), UseFor: sourceUseFor(format, ix.Settings), On: ix.Enabled}
+		profile := profiles[num(anyKey(ix.Settings, "link.appprofileid"))]
+		sp := &SourcePlan{Format: format, Protocol: protocol, URL: u, Kinds: sourceKinds(s.Kind),
+			UseFor: sourceUseFor(format, ix.Settings, profile), Limits: sourceLimitsFor(ix.Settings), On: ix.Enabled}
 		if ix.Priority >= 1 && ix.Priority <= 50 {
 			sp.Priority = ix.Priority
 		} else {
 			sp.Priority = 25
 		}
-		if n, ok := setNum(ix.Settings, "minimumSeeders"); ok && n >= 0 && n < 10000 && protocol == "torrent" {
+		if n, ok := minSeedersFor(ix.Settings, profile); ok && n >= 0 && n < 10000 && protocol == "torrent" {
 			v := int(n)
 			sp.MinSeeders = &v
+		}
+		var seedDone map[string]bool
+		if protocol == "torrent" {
+			sp.SeedGoal, seedDone = seedGoalOf(s.Kind, s.Schema, ix.Settings)
+			if sp.SeedGoal != nil {
+				sp.seeds = []appSeedGoal{{kind: s.Kind, from: from, name: ix.Name, goal: sp.SeedGoal}}
+			}
 		}
 		for _, l := range list(anyKey(ix.Settings, "multiLanguages")) {
 			if c := subtitles.OldAppLanguageCodeByID(string(s.Kind), int64(num(l))); c != "" && !slices.Contains(sp.MultiLanguages, c) && len(sp.MultiLanguages) < 60 {
@@ -189,10 +204,15 @@ func (b *builder) indexers(s *Snapshot) {
 		sort.Strings(keys)
 		for _, k := range keys {
 			switch strings.ToLower(k) {
-			case "baseurl", "feedurl", "url", "apipath", "minimumseeders", "categories":
+			case "baseurl", "feedurl", "url", "apipath", "minimumseeders", "categories",
+				"basesettings.querylimit", "basesettings.grablimit", "basesettings.limitsunit", "torrentbasesettings.appminimumseeders":
 				continue
 			}
-			if strings.HasPrefix(k, "link.") {
+			if strings.HasPrefix(k, "link.") || seedDone[strings.ToLower(k)] {
+				continue
+			}
+			if _, cut := seedDone[strings.ToLower(k)]; cut {
+				b.not(GroupSources, from+"."+k, ix.Name+": "+k, "brought over, cut to the most HolyArrs takes")
 				continue
 			}
 			b.not(GroupSources, from+"."+k, ix.Name+": "+k, "no Source setting matches it")
@@ -201,30 +221,35 @@ func (b *builder) indexers(s *Snapshot) {
 }
 
 // sourceUseFor maps the old app's per-indexer RSS and search toggles onto
-// HolyArrs's SourceUse flags when at least one toggle is present.
-func sourceUseFor(format string, settings map[string]any) *domain.SourceUse {
-	has := false
-	for _, k := range []string{"link.enablerss", "link.enableautomaticsearch", "link.enableinteractivesearch"} {
-		if _, ok := settings[k]; ok {
-			has = true
-			break
+// HolyArrs's SourceUse flags when at least one toggle is present, falling back
+// to Prowlarr's app sync profile when the indexer itself has none.
+func sourceUseFor(format string, settings, profile map[string]any) *domain.SourceUse {
+	get := func(k string) (any, bool) {
+		v, ok := settings["link."+k]
+		return v, ok
+	}
+	if _, ok := get("enablerss"); !ok {
+		if _, ok := get("enableautomaticsearch"); !ok {
+			if _, ok := get("enableinteractivesearch"); !ok {
+				if len(profile) == 0 {
+					return nil
+				}
+				get = func(k string) (any, bool) {
+					v := anyKey(profile, k)
+					return v, v != nil
+				}
+			}
 		}
 	}
-	if !has {
+	feedVal, hasFeed := get("enablerss")
+	autoVal, hasAuto := get("enableautomaticsearch")
+	handVal, hasHand := get("enableinteractivesearch")
+	if !hasFeed && !hasAuto && !hasHand {
 		return nil
 	}
-	feed := true
-	if v, ok := settings["link.enablerss"]; ok {
-		feed = boolean(v)
-	}
-	auto := format != "rss"
-	if v, ok := settings["link.enableautomaticsearch"]; ok {
-		auto = auto && boolean(v)
-	}
-	hand := format != "rss"
-	if v, ok := settings["link.enableinteractivesearch"]; ok {
-		hand = hand && boolean(v)
-	}
+	feed := !hasFeed || boolean(feedVal)
+	auto := format != "rss" && (!hasAuto || boolean(autoVal))
+	hand := format != "rss" && (!hasHand || boolean(handVal))
 	return &domain.SourceUse{Feed: feed, AutoSearch: auto, HandSearch: hand}
 }
 
@@ -420,7 +445,7 @@ var namingPart = map[Kind]string{Sonarr: "show_", Lidarr: "music_"}
 var patternWords = [][2]string{
 	{"S{season:00}E{episode:00}", "{episode}"}, {"s{season:00}e{episode:00}", "{episode}"},
 	{"{Movie TitleThe}", "{sort_title}"}, {"{Movie Title}", "{title}"}, {"{Movie CleanTitle}", "{title}"},
-	{"{Series TitleThe}", "{sort_title}"}, {"{Series TitleYear}", "{title} ({year})"}, {"{Series Title}", "{title}"}, {"{Series CleanTitle}", "{title}"},
+	{"{Series TitleTheYear}", "{sort_title_year}"}, {"{Series TitleThe}", "{sort_title}"}, {"{Series TitleYear}", "{title} ({year})"}, {"{Series Title}", "{title}"}, {"{Series CleanTitle}", "{title}"},
 	{"{Release Year}", "{year}"}, {"{Series Year}", "{year}"}, {"{Quality Full}", "{quality_full}"}, {"{Quality Title}", "{quality_title}"}, {"{Quality Proper}", "{proper}"},
 	{"{Edition Tags}", "{edition}"}, {"{Release Group}", "{group}"}, {"{TmdbId}", "{tmdb}"}, {"{TvdbId}", "{tvdb}"}, {"{ImdbId}", "{imdb}"},
 	{"{Original Title}", "{release}"}, {"{Episode Title}", "{episode_title}"}, {"{Episode CleanTitle}", "{episode_title}"},
@@ -478,7 +503,9 @@ func translatePattern(p string, words map[string]bool) (string, string, bool) {
 			rest = rest[i+1:]
 			continue
 		}
-		if !words[w] {
+		// A title word our naming reads under their spelling stays as written,
+		// and names files as the same word typed in Settings does.
+		if !words[w] && !(words["title"] && mediafiles.IsTitleWord(w)) {
 			return "", "uses {" + clip(w, 40) + "}, which has no HolyArrs word", false
 		}
 		rest = rest[i+j+1:]
@@ -486,7 +513,7 @@ func translatePattern(p string, words map[string]bool) (string, string, bool) {
 	return out, "", true
 }
 
-var ourWords = map[string]bool{"title": true, "sort_title": true, "year": true, "quality": true, "resolution": true, "source": true,
+var ourWords = map[string]bool{"title": true, "sort_title": true, "sort_title_year": true, "year": true, "quality": true, "resolution": true, "source": true,
 	"edition": true, "group": true, "tmdb": true, "tvdb": true, "imdb": true, "release": true, "season": true, "episode": true,
 	"episode_title": true, "air_date": true, "absolute": true, "season_padded": true,
 	"quality_full": true, "quality_title": true, "proper": true, "audio": true, "audio_channels": true, "audio_languages": true,
@@ -598,7 +625,8 @@ func (b *builder) naming(s *Snapshot) {
 				b.not(GroupNaming, from, k, why)
 				continue
 			}
-			// One pattern Settings > Naming refuses would fail the whole naming item.
+			// Checked on its own: one pattern Settings > Naming refuses would
+			// otherwise fail every naming setting of this app.
 			if err := checkPattern(ours, pat); err != nil {
 				b.not(GroupNaming, from, k, err.Error())
 				continue
@@ -617,66 +645,6 @@ func (b *builder) naming(s *Snapshot) {
 	}
 	b.add(GroupNaming, Item{Key: fmt.Sprintf("naming:%s", s.Kind), Name: GroupLabels[GroupNaming] + " from " + string(s.Kind), From: b.from("naming", -1),
 		Detail: detail, Why: why, Naming: out})
-}
-
-// keptWord are their words with no exact one of ours that Settings > Naming
-// takes. Custom Formats stays empty here, VideoDynamicRange gives the HDR
-// type, AudioLanguagesAll is empty for English alone and 3D is empty for most files.
-var keptWord = regexp.MustCompile(`(?i)\{[\[(\-._ ]*(Custom Formats|MediaInfo 3D|MediaInfo VideoDynamicRange|MediaInfo AudioLanguagesAll)(?::\d+)?[\]) \-._]*\}`)
-
-// alsoWritten are their words with no translation that Settings > Naming
-// writes as the old apps do, without their "...": the show name with or without its year, and an
-// episode name cut to a length.
-var alsoWritten = regexp.MustCompile(`\{[\[(\-._ ]*(Series (Clean)?TitleWithoutYear|Series CleanTitleYear|Episode (Clean)?Title:\d+)[\]) \-._]*\}`)
-
-var (
-	wordBraces   = regexp.MustCompile(`\{[^{}]*\}`)
-	nameDot      = regexp.MustCompile(`([A-Za-z0-9])[._]([A-Za-z0-9])`)
-	paddedNumber = regexp.MustCompile(`(\{[\[(\-._ ]*absolute):000?([\]) \-._]*\})`)
-)
-
-// spaced writes their words with spaces where a scene pattern has dots or
-// underscores, as in {.Quality.Full}, so they are known by name. Our own
-// words keep their underscores.
-func spaced(p string) string {
-	return wordBraces.ReplaceAllStringFunc(p, func(w string) string {
-		if name, _, _ := strings.Cut(strings.Trim(w, "{}[]()-._ "), ":"); ourWords[name] {
-			return w
-		}
-		return nameDot.ReplaceAllString(w, "$1 $2")
-	})
-}
-
-// checkPattern says why Settings > Naming would refuse pat for the naming
-// setting key, with every other setting at its default.
-func checkPattern(key, pat string) error {
-	n := mediafiles.NamingDefaults()
-	setNaming(&n, key, pat)
-	return n.Validate()
-}
-
-// keepAsWritten keeps their pattern p for the naming setting key when
-// translatePattern places all but the keptWord and alsoWritten words and
-// Settings > Naming takes the whole. The words keep their brackets, so
-// " {[MediaInfo 3D]}" does not lose its space. apart are the words that stay
-// empty or can give another text here.
-func keepAsWritten(key, p string, words map[string]bool) (pat string, apart []string, why string, ok bool) {
-	named := spaced(p)
-	if _, why, ok = translatePattern(alsoWritten.ReplaceAllString(keptWord.ReplaceAllString(named, ""), ""), words); !ok {
-		return "", nil, why, false
-	}
-	// The episode code and the running number as translatePattern writes
-	// them: files of several episodes are named the same, and an episode with
-	// no number gets no zeros.
-	pat = strings.NewReplacer("S{season:00}E{episode:00}", "{episode}", "s{season:00}e{episode:00}", "{episode}").Replace(p)
-	pat = paddedNumber.ReplaceAllString(pat, "$1$2")
-	if err := checkPattern(key, pat); err != nil {
-		return "", nil, err.Error(), false
-	}
-	for _, m := range keptWord.FindAllStringSubmatch(named, -1) {
-		apart = append(apart, "{"+m[1]+"}")
-	}
-	return pat, apart, "", true
 }
 
 // names adds the owner's names choice for an app with files as its own
