@@ -145,8 +145,7 @@ export interface SeasonSummary {
 	keep_up_to_date: boolean;
 	episodes: number;
 	aired: number;
-	in_library: number;
-	file_missing?: number; file_missing_kept?: number; // episodes whose file is recorded as missing; _kept: those a search looks for
+	in_library: number; file_missing?: number; file_missing_kept?: number; // episodes whose file is recorded as missing; _kept: those a search looks for
 	missing: number;
 	not_out_yet: number;
 	better_wanted: number;
@@ -186,8 +185,7 @@ export interface ShowInfo {
 	// Aired episodes with no file, kept up to date or not.
 	gaps?: number;
 	not_out_yet: number;
-	in_library: number;
-	file_missing?: number; // episodes whose file is recorded as missing
+	in_library: number; file_missing?: number; // episodes whose file is recorded as missing
 	better_wanted: number;
 	downloading?: number;
 	failed?: number;

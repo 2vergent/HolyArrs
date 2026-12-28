@@ -63,8 +63,7 @@ func (b *builder) people(s *Snapshot) {
 				pp.Perms = append(pp.Perms, p)
 			}
 		}
-		// The old app's owner and admins could ask for everything there, often with
-		// no other permission set: as members here they may still ask.
+		// The old app's owner and admins could ask for everything, so as members here they still may.
 		ask := has("REQUEST") || has("REQUEST_MOVIE") && has("REQUEST_TV") || pp.WasOwner || pp.WasAdmin
 		add("ask", ask)
 		add("ask_four_k", has("REQUEST_4K") || has("REQUEST_4K_MOVIE") && has("REQUEST_4K_TV"))
