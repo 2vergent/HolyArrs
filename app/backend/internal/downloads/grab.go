@@ -51,6 +51,10 @@ func (m *Manager) HandleGrab(ctx context.Context, r *jobs.Run) error {
 			id, err = m.Grab(ctx, rest[0], int64(relID), by)
 		}
 	}
+	if errors.Is(err, errSending) && time.Since(r.Job.CreatedAt) < notArrivedGrace { // later it counts as a failed try
+		r.RunAgain(15 * time.Second)
+		return nil
+	}
 	var wait *spaceNotice
 	if errors.As(err, &wait) {
 		r.SetResult(map[string]any{"space_wait": wait})
@@ -103,6 +107,10 @@ func (m *Manager) HandleGrab(ctx context.Context, r *jobs.Run) error {
 		return nil
 	}
 	if m.endNotNZB(ctx, r, int64(relID), err) {
+		return nil
+	}
+	if m.endTaken(ctx, r.Job.Subject.ID, int64(relID), err, domain.Actor{Kind: "job", ID: r.Job.ID}) {
+		r.SetResult(map[string]any{"not_sent": err.Error()})
 		return nil
 	}
 	var fe interface{ Final() bool }
@@ -306,7 +314,8 @@ func (m *Manager) Grab(ctx context.Context, slotID, releaseID int64, by domain.A
 			tryNext = false
 		}
 		var fails []error
-		var failed []int64 // the Downloaders that did not answer
+		var failed []int64         // the Downloaders that did not answer
+		defer m.endSending(slotID) // once the Download is written, or the send failed or panicked
 		for i := 0; dl == nil && i < len(dls); i++ {
 			if i > 0 && !tryNext {
 				break
@@ -326,10 +335,13 @@ func (m *Manager) Grab(ctx context.Context, slotID, releaseID int64, by domain.A
 				if release != nil {
 					release()
 				}
-				if errors.Is(err, ErrUncertain) || errors.Is(err, ErrAttemptStopped) || errors.Is(err, ErrOutsideTorrent) || errors.Is(err, errPausedRetry) || errors.As(err, new(staleGrab)) {
+				if errors.Is(err, ErrUncertain) || errors.Is(err, ErrAttemptStopped) || errors.Is(err, ErrOutsideTorrent) || errors.Is(err, errPausedRetry) || errors.Is(err, errSending) || errors.As(err, new(staleGrab)) {
 					return 0, err
 				}
 				fails = append(fails, err)
+				if h, ok := takenHash(err); ok && hash == "" {
+					hash = h // read from the file, so the next Downloader need not read it again
+				}
 				if unreachable(err) {
 					failed = append(failed, d.ID)
 				} else if errors.As(err, new(notAnNZB)) {
@@ -359,6 +371,7 @@ func (m *Manager) Grab(ctx context.Context, slotID, releaseID int64, by domain.A
 	// Commit the Download and the Slot move together so a crash cannot leave the Slot chosen.
 	moved := []int64{slotID}
 	adopted := false
+	var taken error
 	var current mediafiles.Slot
 	// The send's Log line is stamped before the row is written, so a state line the poller
 	// writes in between still falls inside this life (the Log starts at the latest send).
@@ -468,6 +481,13 @@ func (m *Manager) Grab(ctx context.Context, slotID, releaseID int64, by domain.A
 			if err != nil {
 				return err
 			}
+			if inUse && d.Protocol == "torrent" {
+				// Another grab of the same torrent was first. Nothing else is written, but
+				// the send ends in this same write: left open after a stop, it would keep
+				// the Slot chosen for as long as the other Download runs.
+				taken = torrentTaken{dl.ExternalID}
+				return nil
+			}
 			if inUse {
 				return fmt.Errorf("%s gave the id of Download %d, which is still in use", d.Name, old)
 			}
@@ -490,7 +510,7 @@ func (m *Manager) Grab(ctx context.Context, slotID, releaseID int64, by domain.A
 		}
 		return nil
 	})
-	if err != nil {
+	if err = cmp.Or(err, taken); err != nil {
 		return 0, err
 	}
 	if adopted {
