@@ -167,6 +167,9 @@ type Hints struct {
 	// NoLanguage are the languages a name from that Source carries when it
 	// shows none (its per-Source list).
 	NoLanguage []string
+	// tagCut says an edition tag was taken out of the name, so a bare year
+	// may now end it.
+	tagCut bool
 }
 
 // Result is a parsed Release name.
@@ -254,6 +257,21 @@ func (r *Result) MoreAudio() bool {
 func Parse(name string, h Hints) Result {
 	if h.Music {
 		return parseMusic(name, h)
+	}
+	// An "{edition-…}" tag is the edition, and its words are no part of the
+	// title or the other facts. A cut in the rest of the name goes before a
+	// tag that names none ("Extended {edition-4K}").
+	if bare, editions := CutEditionTags(name); bare != name {
+		h.tagCut = true
+		r := Parse(bare, h)
+		r.Original = name
+		cut := slices.IndexFunc(r.Edition, NamesCut)
+		if cut >= 0 && !NamesCut(KnownEdition(strings.Join(editions, " "))) {
+			r.Edition = r.Edition[cut : cut+1]
+		} else if editions != nil {
+			r.Edition = editions
+		}
+		return r
 	}
 	r := Result{Original: name, Kind: sure("movie")}
 	flags := map[string]bool{}
@@ -422,8 +440,10 @@ func Parse(name string, h Hints) Result {
 	if r.Group.Value == "" {
 		if m := reLastBrack.FindStringSubmatchIndex(s); m != nil {
 			inner := s[m[2]:m[3]]
-			// "[Thai]" at the end is a language, not the group.
-			if !strings.ContainsAny(inner, " .") && !isTag(inner) && !strings.EqualFold(inner, "ad") && !allLangWords(inner) {
+			// "[Thai]" at the end is a language, not the group, and
+			// "[Bluray-1080p]" the quality.
+			allTags := !slices.ContainsFunc(strings.Split(inner, "-"), func(w string) bool { return !isTag(w) })
+			if !strings.ContainsAny(inner, " .") && !isTag(inner) && !allTags && !strings.EqualFold(inner, "ad") && !allLangWords(inner) {
 				r.Group = sure(inner)
 				bracketGroup = true
 				s = s[:m[0]]
@@ -512,7 +532,7 @@ func Parse(name string, h Hints) Result {
 		// dash ("Title - 2003.avi") set it apart.
 		last := i+1 == len(toks)
 		// "*2005*": some anime names star the year.
-		if t := strings.Trim(toks[i], "*"); reYear.MatchString(t) && (!last || tsOver || parenYear && i == titleUpTo || toks[i-1] == "-") {
+		if t := strings.Trim(toks[i], "*"); reYear.MatchString(t) && (!last || tsOver || h.tagCut || parenYear && i == titleUpTo || toks[i-1] == "-") {
 			if y, _ := strconv.Atoi(t); y <= nextYear {
 				yearAt = i
 			}

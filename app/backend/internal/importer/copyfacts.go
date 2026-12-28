@@ -1,16 +1,17 @@
 package importer
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"math"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
-	"unicode"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 
@@ -36,20 +37,11 @@ func EditionFileName(name, edition string) string {
 	}
 	ext := filepath.Ext(name)
 	base := strings.TrimSuffix(name, ext)
-	tag := " {edition-" + edition + "}"
-	if strings.Contains(base, tag[1:]) {
+	bare, tags := releasename.CutEditionTags(base)
+	if slices.Equal(tags, []string{edition}) {
 		return base + strings.ToLower(ext)
 	}
-	if start := strings.Index(base, "{edition-"); start >= 0 {
-		if end := strings.Index(base[start:], "}"); end >= 0 {
-			left, right := strings.TrimRight(base[:start], " "), strings.TrimLeft(base[start+end+1:], " ")
-			if left != "" && right != "" {
-				left += " "
-			}
-			base = left + right
-		}
-	}
-	return base + tag + strings.ToLower(ext)
+	return strings.TrimSpace(bare) + " {edition-" + edition + "}" + strings.ToLower(ext)
 }
 
 // InspectFacts reads the media facts of a file.
@@ -235,14 +227,14 @@ func NeedsFacts(facts map[string]any) bool {
 	return factInt(facts, "facts_version") < FactsVersion
 }
 
-// EditionKey returns a comparable key for the edition in a name.
-func EditionKey(name string) string {
-	return strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			return unicode.ToLower(r)
-		}
-		return -1
-	}, name)
+// FileEdition returns the edition a Library file's path gives: its edition
+// tag, else the edition words in its name, else its folder's tag.
+func FileEdition(relative string) string {
+	relative = filepath.ToSlash(relative)
+	if e := mediafiles.EditionOf(relative, nil); e != "" {
+		return e
+	}
+	return ParsedEdition(path.Base(relative))
 }
 
 // ParsedEdition returns the edition found in a release name.
@@ -357,17 +349,17 @@ func copyRefusal(v mediafiles.Version, fileName, releaseName, confirmed string, 
 		edition = confirmed
 	} else if v.Edition != "" && (len(fileEditions) > 1 || len(releaseEditions) > 1) {
 		return "edition is ambiguous; confirm it explicitly"
-	} else if edition == "" {
-		edition = releaseEdition
+	} else if releasename.KnownEdition(edition) == "" {
+		edition = cmp.Or(releaseEdition, edition) // a tag such as "4K" doesn't hide the Release's
 	}
 	if v.Edition != "" {
 		if edition == "" {
 			return "edition is unknown; confirm the edition or choose an unconstrained Version"
 		}
-		if EditionKey(edition) != EditionKey(v.Edition) {
+		if !releasename.IsEdition(edition, v.Edition) {
 			return "edition does not match the selected Version"
 		}
-		if confirmed == "" && releaseEdition != "" && EditionKey(releaseEdition) != EditionKey(edition) {
+		if confirmed == "" && releaseEdition != "" && !releasename.IsEdition(edition, releaseEdition) && !releasename.IsEdition(releaseEdition, edition) {
 			return "file and release name disagree about the edition; confirm it explicitly"
 		}
 	}
@@ -378,11 +370,11 @@ func copyRefusal(v mediafiles.Version, fileName, releaseName, confirmed string, 
 		return audioMissingWhy
 	}
 	facts["edition"] = edition
-	facts["edition_source"] = "name"
+	facts["edition_source"] = mediafiles.EditionRead
 	if confirmed != "" {
 		facts["edition_source"] = "confirmed"
 	}
-	if edition == "" {
+	if edition == "" && len(fileEditions)+len(releaseEditions) > 0 {
 		facts["edition_source"] = "unknown"
 	}
 	return ""

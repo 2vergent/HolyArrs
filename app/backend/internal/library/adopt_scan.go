@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -382,17 +383,16 @@ func InspectLibraryVideo(root, relative string, old map[string]any, backfill boo
 		return nil, false
 	}
 	unchanged := videoFactsUnchanged(old, fi)
+	old, tagged := withTagEdition(relative, old) // needs no read
 	if unchanged && !backfill {
-		return old, false
+		return old, tagged
 	}
 	fresh := importer.InspectFacts(full, original)
 	if unchanged && fresh["inspection_status"] == "error" {
-		return old, false
+		return old, tagged
 	}
 	merged := make(map[string]any, len(old)+10)
-	for k, v := range old {
-		merged[k] = v
-	}
+	maps.Copy(merged, old)
 	// Header facts a new read may not give again must not linger.
 	for _, k := range importer.HeaderFactKeys {
 		delete(merged, k)
@@ -400,7 +400,7 @@ func InspectLibraryVideo(root, relative string, old map[string]any, backfill boo
 	for k, v := range fresh {
 		merged[k] = v
 	}
-	if _, set := merged["edition"]; !set {
+	if _, set := merged["edition"]; !set && merged["edition_source"] != mediafiles.EditionRead {
 		if edition := importer.ParsedEdition(path.Base(relative)); edition != "" {
 			merged["edition"], merged["edition_source"] = edition, "name"
 		}

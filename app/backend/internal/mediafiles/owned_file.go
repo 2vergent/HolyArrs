@@ -1,7 +1,10 @@
 package mediafiles
 
 import (
+	"maps"
+	"path"
 	"slices"
+	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/releasename"
 )
@@ -22,8 +25,72 @@ func CurrentOfOwnedFile(f File, name string, v Version, t Title, rules PickRules
 	cur.Download, _ = f.MediaInfo["torrent_name"].(string)
 	cur.Release = name
 	cur.Protocol, _ = f.MediaInfo["protocol"].(string)
-	cur.Edition, _ = f.MediaInfo["edition"].(string)
+	cur.Edition = CopyCut(f.RelativePath, f.MediaInfo)
 	return cur
+}
+
+// EditionRead is the edition_source of a file whose edition is settled, also
+// when it has none: a tag in its name may be HolyArrs' own and isn't read.
+const EditionRead = "read"
+
+// EditionOf is the edition of a Library file: the one a person confirmed or
+// that was read before, else the text of the "{edition-…}" tag in its name,
+// else the stored one, else its movie folder's tag, as Plex reads them. Files
+// added before 1.4.18 were stored without their tag (#3007).
+func EditionOf(relative string, info map[string]any) string {
+	stored, _ := info["edition"].(string)
+	name := path.Base(relative)
+	_, tags := releasename.CutEditionTags(name)
+	if info["edition_source"] == "confirmed" || info["edition_source"] == EditionRead || len(tags) > 1 || len(tags) == 0 && stored != "" {
+		return stored
+	}
+	if len(tags) == 1 {
+		p := releasename.Parse(name, releasename.Hints{})
+		// A naming pattern may put the quality in the tag: a known edition stays.
+		if known := releasename.KnownEdition(stored); known != "" && releasename.Parse("M 2000 "+tags[0], releasename.Hints{}).Resolution.Value != 0 ||
+			releasename.NamesCut(known) && !releasename.NamesCut(releasename.KnownEdition(p.Edition[0])) {
+			return stored
+		}
+		return p.Edition[0]
+	}
+	folder := path.Base(path.Dir(relative))
+	if _, tags = releasename.CutEditionTags(folder); len(tags) != 1 {
+		return ""
+	}
+	p := releasename.Parse(name, releasename.Hints{})
+	// Only a movie's file, which has the folder's year, takes its tag.
+	if p.Show != nil || len(p.Edition) > 0 || p.Year.Value == 0 || p.Year.Value != releasename.Parse(folder, releasename.Hints{}).Year.Value {
+		return ""
+	}
+	return tags[0]
+}
+
+// WithEdition returns a file's facts with its edition (see EditionOf) marked
+// as read, unless a person confirmed it.
+func WithEdition(relative string, info map[string]any) map[string]any {
+	out := maps.Clone(info)
+	if out == nil {
+		out = map[string]any{}
+	}
+	if out["edition_source"] != "confirmed" {
+		out["edition"], out["edition_source"] = EditionOf(relative, info), EditionRead
+	}
+	return out
+}
+
+// CopyCut is the edition the upgrade checks go by: the one a person confirmed,
+// else the known ones in it. A copy tagged "4K" or "Remastered" keeps getting
+// better files.
+func CopyCut(relative string, info map[string]any) string {
+	edition := EditionOf(relative, info)
+	if info["edition_source"] == "confirmed" {
+		return edition
+	}
+	known := releasename.KnownEditions(edition)
+	if !slices.ContainsFunc(known, releasename.NamesCut) {
+		return ""
+	}
+	return strings.Join(known, " ")
 }
 
 // ScoreOwnedFile is ScoreTitleFile for File f.

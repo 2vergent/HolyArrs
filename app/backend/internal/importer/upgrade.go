@@ -99,7 +99,11 @@ func checkUpgrade(ctx context.Context, db *sql.DB, sl mediafiles.Slot, ver media
 			continue
 		}
 		if why == "" && u.old != nil {
-			if edition, _ := u.old.MediaInfo["edition"].(string); CutKey(edition) != "" && CutKey(edition) != CutKey(fmt.Sprint(facts["edition"])) {
+			newer := releasename.Parse(u.relName, releasename.Hints{}).Edition
+			if edition, _ := facts["edition"].(string); edition != "" {
+				newer = []string{edition}
+			}
+			if old := mediafiles.CopyCut(u.old.RelativePath, u.old.MediaInfo); CutKey(old) != "" && !releasename.SameCut(newer, old) {
 				why = "the new edition differs from the copy in place; choose another Version"
 			}
 		}
@@ -155,7 +159,7 @@ func checkUpgrade(ctx context.Context, db *sql.DB, sl mediafiles.Slot, ver media
 
 // CutKey is the EditionKey an upgrade compares with the copy in place, here and when a Release is chosen. A remaster is the same cut restored, a Criterion release names who put the disc out, and a release that names no cut is most likely the theatrical one, so none of them names a cut there.
 func CutKey(edition string) string {
-	switch k := EditionKey(edition); k {
+	switch k := releasename.EditionKey(edition); k {
 	case "remastered", "theatrical", "criterion":
 		return ""
 	default:

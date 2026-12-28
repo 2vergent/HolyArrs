@@ -78,11 +78,13 @@ func copyChoiceVerdict(ti mediafiles.Title, ver mediafiles.Version, rules mediaf
 			}
 			editions := rel.Parse.Edition
 			switch {
+			case w.this == "the copy in place" && releasename.SameCut(editions, w.edition):
+				v.Reasons = append(v.Reasons, mediafiles.Reason{Step: "copy", Rule: "edition", Effect: "pass", Detail: "edition matches " + w.this})
 			case len(editions) == 0:
 				return refuseCopyChoice(v, "edition_unknown", "edition is unknown; choose a Release that states the edition for "+w.this)
 			case len(editions) > 1:
 				return refuseCopyChoice(v, "edition_ambiguous", "edition is ambiguous for "+w.sel)
-			case importer.EditionKey(editions[0]) == importer.EditionKey(w.edition):
+			case w.this == "this Version" && releasename.IsEdition(editions[0], w.edition):
 				v.Reasons = append(v.Reasons, mediafiles.Reason{Step: "copy", Rule: "edition", Effect: "pass", Detail: "edition matches " + w.this})
 			default:
 				return refuseCopyChoice(v, "edition_wrong", "edition does not match "+w.sel)
@@ -192,7 +194,7 @@ func withVersionAudio(body mediafiles.PickRulesBody, audio []string) mediafiles.
 	return body
 }
 
-// copyEditionOf is the edition recorded on a Slot's copy in place. A copy whose
+// copyEditionOf is the cut of a Slot's copy in place (mediafiles.CopyCut). A copy whose
 // name gives no step has no Current, so its file is read for the edition the
 // importer checks at an upgrade.
 func copyEditionOf(ctx context.Context, db *sql.DB, cur *mediafiles.Current, hasFile bool, sl mediafiles.Slot) string {
@@ -206,6 +208,5 @@ func copyEditionOf(ctx context.Context, db *sql.DB, cur *mediafiles.Current, has
 	if mediafiles.LoadFile(ctx, db, *sl.FileID, &f) != nil {
 		return ""
 	}
-	edition, _ := f.MediaInfo["edition"].(string)
-	return edition
+	return mediafiles.CopyCut(f.RelativePath, f.MediaInfo)
 }

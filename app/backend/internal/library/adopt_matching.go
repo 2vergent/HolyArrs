@@ -111,6 +111,7 @@ func LeadingArticle(t string) string {
 }
 
 func folderNameRaw(s string) (string, int) {
+	s, _ = releasename.CutEditionTags(s)
 	releaseEvidence := folderReleaseWords.MatchString(releaseDelimiters.Replace(s))
 	s = matchingFolderName(s)
 	if m := ReFolderYear.FindStringSubmatch(s); m != nil {
