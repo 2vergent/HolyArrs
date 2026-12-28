@@ -158,7 +158,7 @@ func (im *Importer) importShow(ctx context.Context, d domain.Download, dr domain
 		}
 		plan = PlanTracks(cands, at)
 	} else {
-		t.videosComing, t.seen = videosComing(d, cands, early), seenCands(d)
+		t.videosComing, t.seen, t.placed = videosComing(d, cands, early), seenCands(d), placedBefore(ctx, db, d.ID)
 		t.oneVideo = videoFiles(cands)+t.videosComing == 1
 		t.spares = map[string][]int64{}
 		plan = PlanEpisodes(cands, t)

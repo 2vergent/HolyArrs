@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log/slog"
 	"path"
 	"slices"
 	"strconv"
@@ -281,7 +282,7 @@ func readShowSlots(ctx context.Context, db *sql.DB, d domain.Download) (map[int6
 func showEpisodes(items []mediafiles.Item, slotOf map[int64]int64, slots map[int64]*showSlot, dryRun bool) []Episode {
 	var out []Episode
 	for _, it := range items {
-		e := Episode{Ref: mediafiles.EpisodeRef{ItemID: it.ID}, SlotID: slotOf[it.ID]}
+		e := Episode{Ref: mediafiles.EpisodeRef{ItemID: it.ID, Alias: it.Numbers.OtherNumber()}, SlotID: slotOf[it.ID]}
 		e.asked = slots[e.SlotID] != nil
 		if it.Numbers.Season != nil {
 			e.Ref.Season = *it.Numbers.Season
@@ -320,4 +321,14 @@ func downReason(slots map[int64]*showSlot, ids []int64, music bool) string {
 		return "the files did not fill these tracks"
 	}
 	return "the files did not fill these episodes"
+}
+
+// placedBefore is the files earlier imports of the download placed. When that
+// cannot be read it is none, which keeps a file for a person rather than not.
+func placedBefore(ctx context.Context, db *sql.DB, downloadID int64) []string {
+	files, err := mediafiles.PlacedSources(ctx, db, downloadID)
+	if err != nil {
+		slog.Warn("import: the files placed before could not be read", "download", downloadID, "error", err)
+	}
+	return files
 }

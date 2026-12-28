@@ -468,12 +468,13 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 				return err
 			}
 			also := func(x Query) error { return alsoAs(x, true) }
-			// Absolute order also searches by title and running number; a Source
-			// that failed or was skipped is said once.
-			if aq, ok := absoluteQuery(ti, ep); isShow && ok && words == "" {
-				aq.drops = q.drops
-				if err := also(aq); err != nil {
-					return a, err
+			// An episode's other numbers are asked for too; a Source that failed
+			// or was skipped is said once.
+			if isShow && words == "" {
+				for _, nq := range otherNumbers(q, ti, ep) {
+					if err := also(nq); err != nil {
+						return a, err
+					}
 				}
 			}
 			if err := askSaved(ti, q, words, func(x Query) error { return alsoAs(x, isShow) }); err != nil {

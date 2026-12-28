@@ -171,6 +171,7 @@ albums_dropped
 albums_failed
 albums_removed
 alert
+alias
 aliases
 all_time_down
 all_time_up
@@ -1582,6 +1583,7 @@ num_seeds
 number
 number_of_episodes
 number_of_seasons
+numbering
 nzb_key
 nzbget
 nzo_id
