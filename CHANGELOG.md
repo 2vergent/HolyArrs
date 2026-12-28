@@ -11,7 +11,7 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 - arr API: connected apps hear which file was imported, with its path, release, languages, download and the files it replaced. The message for a sent download has its download id, which was always empty. ([#2912](https://github.com/HolyArrs/HolyArrs/pull/2912), [#3282](https://github.com/HolyArrs/HolyArrs/pull/3282), [#2911](https://github.com/HolyArrs/HolyArrs/issues/2911)) [@zeezey]
 - A plugin that stopped because its folder was missing, for example a network share that came up late, starts by itself once the folder is back. ([#3292](https://github.com/HolyArrs/HolyArrs/pull/3292))
 ### Changed
-- A movie or episode without any sound waits in Review, and the copy you have stays. Files already in the Library are checked once more after updating. ([#3200](https://github.com/HolyArrs/HolyArrs/pull/3200), [#3089](https://github.com/HolyArrs/HolyArrs/issues/3089)) [@filippobaroni]
+- A movie or episode without any sound waits in Review, and the copy you have stays. Files already in the Library are checked once more after updating. A video with its sound in a file beside it is left alone. ([#3200](https://github.com/HolyArrs/HolyArrs/pull/3200), [#3332](https://github.com/HolyArrs/HolyArrs/pull/3332), [#3089](https://github.com/HolyArrs/HolyArrs/issues/3089)) [@filippobaroni] [@zeezey]
 - Library import: a folder without a year whose title is already in the Library waits for you to pick the title. ([#3208](https://github.com/HolyArrs/HolyArrs/pull/3208), [#2968](https://github.com/HolyArrs/HolyArrs/issues/2968)) [Wideground]
 - arr API: importing by hand over a file is sent as an upgrade, so apps with upgrades off, like Pulsarr, no longer announce it as new. ([#3282](https://github.com/HolyArrs/HolyArrs/pull/3282), [#2911](https://github.com/HolyArrs/HolyArrs/issues/2911)) [@zeezey]
 ### Fixed
@@ -58,7 +58,9 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 - Downloads: the column headers show again on a wide screen, so you can sort, resize, reorder and pick columns. ([#3238](https://github.com/HolyArrs/HolyArrs/pull/3238), [#3303](https://github.com/HolyArrs/HolyArrs/pull/3303), [#3224](https://github.com/HolyArrs/HolyArrs/issues/3224)) [@TomasGalvao] [@wai-lau]
 - Downloads: the status tabs have no grey strip behind them and line up with the table. ([#3304](https://github.com/HolyArrs/HolyArrs/pull/3304))
 - Custom CSS now loads, applies as soon as you save it, and stays off in safe mode. ([#3278](https://github.com/HolyArrs/HolyArrs/pull/3278), [#3300](https://github.com/HolyArrs/HolyArrs/pull/3300), [#3264](https://github.com/HolyArrs/HolyArrs/issues/3264)) [@diegope] [@penica]
-- Accounts: importing people and setting request limits follow the same rules as the People page.
+### Security
+- Import: only the owner can keep somebody as admin in an import from Seerr or Overseerr, and an admin can't hand out permissions they don't have. ([GHSA-h35f-gj2x-6q62](https://github.com/HolyArrs/HolyArrs/security/advisories/GHSA-h35f-gj2x-6q62)) [@mandopatriot]
+- Accounts: only the owner can change the request limits, qualities and folders of an admin or the owner. ([GHSA-x87c-php2-83g9](https://github.com/HolyArrs/HolyArrs/security/advisories/GHSA-x87c-php2-83g9)) [@mandopatriot]
 ### Plugins
 - Fidelity is updated to 1.4.0. ([HolyArrs-Plugins#12](https://github.com/HolyArrs/HolyArrs-Plugins/pull/12)) [@atocqueville]
 - Postarr is updated to 1.0.2. ([HolyArrs-Plugins#13](https://github.com/HolyArrs/HolyArrs-Plugins/pull/13)) [@ArChAnG3LsFuRy]
