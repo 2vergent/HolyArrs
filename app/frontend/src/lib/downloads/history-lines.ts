@@ -130,8 +130,9 @@ export function resolutionOf(release: string): string {
 	return r === '2160p' || r === '4k' || r === 'uhd' ? '4K' : r;
 }
 
-/** A remove from the Downloader: whether its files went, or why they stayed, and a retry that worked later. */
+/** A remove from the Downloader: that it was left there, or whether its files went, or why they stayed, and a retry that worked later. */
 export function removedLine(d: Record<string, unknown>): string {
+	if (d.left === true) return say('downloads.hl.leftThere');
 	const kept = typeof d.kept === 'string' && d.kept ? say('downloads.hl.filesKeptWhy', { why: plainWhy(d.kept) }) : '';
 	return join(say(d.retried === true ? 'downloads.hl.removedLater' : 'downloads.hl.removedDl'), kept || (d.delete_files === true && say('downloads.hp.filesDeletedLow')));
 }

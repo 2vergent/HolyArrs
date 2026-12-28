@@ -199,8 +199,12 @@ func (m *Manager) RemoveSaid(ctx context.Context, downloadID int64, c RemoveChoi
 	case InClientRemove:
 		c.DeleteFiles = true
 	case InClientLeave:
-		c.DeleteFiles = false
+		// The job is the person's now: it stays off Downloads as well, or it
+		// would come back there as a job from outside.
+		c.DeleteFiles, hide = false, hide || !gone && d.ExternalID != ""
 	}
+	// Nothing is left there when the Downloader no longer has it.
+	hide = hide && !m.jobGone(ctx, d)
 	kept, later := "", false
 	if finishedState(d.State) && !gone {
 		if err := m.doneRemovable(ctx, dr, d, &c); err != nil {
@@ -255,16 +259,8 @@ func (m *Manager) RemoveSaid(ctx context.Context, downloadID int64, c RemoveChoi
 				return err
 			}
 		}
-		if !gone {
-			pending := 0
-			if later {
-				pending = removalCheckLater
-			} else if c.DeleteFiles {
-				pending = 1
-			}
-			if _, err := tx.Exec("UPDATE downloads SET removal_pending = ?, removal_retry_at = NULL, removal_tries = 0, removal_refused = '' WHERE id = ?", pending, d.ID); err != nil {
-				return err
-			}
+		if err := settleRemovalTx(tx, d.ID, c, gone, later); err != nil {
+			return err
 		}
 		if c.TurnDown && next.ReleaseID != nil {
 			if err := sources.TurnDownWholeTx(tx, *next.ReleaseID, "the download was "+reason, by); err != nil {
@@ -329,7 +325,7 @@ func (m *Manager) RemoveSaid(ctx context.Context, downloadID int64, c RemoveChoi
 	}
 	m.publish("download", next)
 	said := "Download " + reason
-	extra := map[string]any{"delete_files": c.DeleteFiles}
+	extra := map[string]any{"delete_files": c.DeleteFiles, "left": hide}
 	if kept != "" {
 		said += "; its files were kept: " + kept
 		extra["kept"] = kept
