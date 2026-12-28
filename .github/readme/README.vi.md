@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: phim bộ chuyển từ Sonarr sang đã tìm được tệp của mình.** Các tập dài gấp đôi và tập đặc biệt được ghép đúng, mục tiêu seed torrent đi theo khi nhập, và phim bộ đã xem trên Jellyfin lại được tính. [Xem có gì mới](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: nhập thư mục nghệ sĩ không còn đụng đến tệp nhạc của bạn.** Tệp bạn tự tay xóa sẽ hiện là thiếu và có thể tìm lại, tìm kiếm ra nhiều tập anime hơn, và bản thứ hai của một phim vẫn nằm đúng tựa. [Xem có gì mới](https://holyarrs.com/whats-new/)
 
 > Mọi poster, trailer và điểm đánh giá trong HolyArrs của bạn đều đến từ một máy chủ do chính tôi vận hành và trả tiền, để nó luôn miễn phí cho mọi người. Nếu HolyArrs làm buổi xem phim của bạn vui hơn một chút, một lượt tài trợ sẽ giúp giữ đèn sáng cho tất cả chúng ta 💛
 >

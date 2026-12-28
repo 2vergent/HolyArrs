@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Abaxhasi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: iinkqubo ezisuswe kwi-Sonarr ziyazifumana iifayile zazo.** Iziqendu eziphindwe kabini ubude nezikhethekileyo ziyahambelana ngoku, iinjongo ze-seeding zee-torrent ziza kunye xa ungenisa, yaye iinkqubo ezibukelwe kwi-Jellyfin ziyabalwa kwakhona. [Bona okutsha](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: ukungenisa ifolda yegcisa akuzichukumisi iifayile zakho zomculo.** Iifayile ozicime ngesandla ziboniswa njengezingekhoyo yaye zingaphinda zikhangelwe, ukhangelo lufumana iziqendu ze-anime ezingaphezulu, yaye ikopi yesibini yemuvi ihlala nesihloko esichanekileyo. [Bona okutsha](https://holyarrs.com/whats-new/)
 
 > Zonke iiposta, iitreyila nemilinganiselo ekwi-HolyArrs yakho zivela kwiseva endiyiqhubayo nendiyihlawulela ngokwam, ukuze ihlale isimahla kuye wonke umntu. Ukuba i-HolyArrs yenze ubusuku bakho beemuvi bamnandi nangakumbi, inkxaso yakho igcina izibane zikhanya kuthi sonke 💛
 >

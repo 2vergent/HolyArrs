@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsorlar"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: Sonarr-dan köçürülən seriallar öz fayllarını tapır.** İkiqat uzunluqlu bölümlər və xüsusi bölümlər düzgün uyğunlaşır, torrent paylaşım hədəfləri idxal zamanı birlikdə gəlir, Jellyfin-də baxdığınız seriallar isə yenidən sayılır. [Yeniliklərə baxın](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: ifaçı qovluğunu idxal edəndə musiqi fayllarınıza toxunulmur.** Əl ilə sildiyiniz fayllar çatışmayan kimi görünür və yenidən axtarıla bilir, axtarış daha çox anime bölümü tapır, filmin ikinci nüsxəsi isə düzgün başlıqda qalır. [Yeniliklərə baxın](https://holyarrs.com/whats-new/)
 
 > HolyArrs-dakı hər poster, treyler və reytinq mənim özüm işlətdiyim və pulunu özüm ödədiyim serverdən gəlir, ona görə də hamı üçün pulsuz qalır. HolyArrs kino gecənizi bir az daha yaxşı etdisə, bir sponsor hamımız üçün işıqları yanılı saxlayır 💛
 >

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: a Sonarr alól átköltöztetett sorozatok megtalálják a fájljaikat.** A dupla hosszú és a különkiadás epizódok jól párosulnak, a torrentek seedelési céljai importáláskor átjönnek, a Jellyfinben megnézett sorozatok pedig újra számítanak. [Újdonságok](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: az előadómappák importálása békén hagyja a zenefájljaidat.** A kézzel törölt fájlok hiányzóként jelennek meg, és újra megkeresheted őket, a keresés több animeepizódot talál, a film második példánya pedig a helyes címnél marad. [Újdonságok](https://holyarrs.com/whats-new/)
 
 > A HolyArrsodban minden poszter, trailer és értékelés egy általam üzemeltetett és fizetett szerverről jön, hogy mindenkinek ingyenes maradhasson. Ha a HolyArrs egy kicsit jobbá tette a filmes estédet, egy szponzoráció mindannyiunk számára életben tartja a projektet 💛
 >

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: le serie spostate da Sonarr ora trovano i loro file.** Gli episodi di durata doppia e gli speciali si abbinano bene, gli obiettivi di seeding dei torrent arrivano con l'importazione e le serie viste su Jellyfin tornano a contare. [Novità](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: importando la cartella di un artista i tuoi file musicali restano dove sono.** I file che hai cancellato a mano risultano mancanti e si possono cercare di nuovo, la ricerca trova più episodi anime e una seconda copia di un film resta sotto il titolo giusto. [Novità](https://holyarrs.com/whats-new/)
 
 > Ogni locandina, trailer e voto del tuo HolyArrs arriva da un server che gestisco e pago di tasca mia, così resta gratis per tutti. Se HolyArrs ha reso la tua serata film un po' più bella, una sponsorizzazione tiene le luci accese per tutti noi 💛
 >

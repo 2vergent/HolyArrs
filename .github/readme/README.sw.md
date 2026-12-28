@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Wafadhili"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: vipindi vilivyohamishwa kutoka Sonarr sasa vinapata faili zake.** Vipindi vyenye urefu maradufu na vipindi maalum vinalingana vizuri, malengo ya kusambaza torrent yanakuja wakati wa kuingiza, na vipindi vilivyotazamwa kwenye Jellyfin vinahesabiwa tena. [Tazama mapya](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: kuingiza folda ya msanii hakugusi faili zako za muziki.** Faili ulizofuta mwenyewe sasa zinaonekana hazipo na zinaweza kutafutwa tena, utafutaji unapata vipindi vingi zaidi vya anime, na nakala ya pili ya filamu inabaki kwenye kichwa sahihi. [Tazama mapya](https://holyarrs.com/whats-new/)
 
 > Kila posta, trela na alama katika HolyArrs yako hutoka kwenye seva ninayoiendesha na kuilipia mwenyewe, ili ibaki bure kwa kila mtu. Kama HolyArrs imefanya usiku wako wa filamu kuwa bora kidogo, ufadhili unaweka taa zikiwaka kwa ajili yetu sote 💛
 >

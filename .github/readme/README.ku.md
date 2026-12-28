@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsor"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: rêzefîlmên ku ji Sonarr hatine anîn pelên xwe dibînin.** Beşên bi dirêjahiya ducar û beşên taybet rast li hev tên, armancên seedkirinê yên torrentan bi anînê re tên, û rêzefîlmên ku te di Jellyfin de temaşe kirine dîsa tên hesibandin. [Binêre ka çi nû ye](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: anîna peldanka hunermendekî êdî dest nade pelên muzîka te.** Pelên ku te bi destê xwe jê birine niha wek kêm xuya dibin û tu dikarî dîsa li wan bigerî, lêgerîn bêtir beşên anîmeyê dibîne, û kopiya duyem a fîlmekî li ser sernavê rast dimîne. [Binêre ka çi nû ye](https://holyarrs.com/whats-new/)
 
 > Hemû afîş, fragman û nirxandinên ku tu di HolyArrs de dibînî ji serverekê tên ku ez bi xwe dixebitînim û pereyê wê didim, da ku ew ji bo her kesî belaş bimîne. Heke HolyArrs şeva te ya fîlman hinekî xweştir kiribe, sponsoriya te alîkarî dike ku çira ji bo me hemûyan vêketî bimîne 💛
 >
