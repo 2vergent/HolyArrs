@@ -426,6 +426,11 @@ func Parse(name string, h Hints) Result {
 		for _, t := range after[1:] {
 			allTags = allTags && isTag(t)
 		}
+		// "Spider-Man 1080p": only title words come before the hyphen, so it
+		// is one in the title.
+		if !repost && onlyTitleWords(s[:i]) && !strings.ContainsAny(s[i+1:i+2], "._") && !rePartOrYear.MatchString(after[0]) {
+			compound = true
+		}
 		// "WEBDL-1080p", the old apps' quality word at the end of a Library
 		// file name: the part after the hyphen is a tag, not a group.
 		if !compound && allTags && after[0] != "" && !isTag(after[0]) {
@@ -625,6 +630,32 @@ func isTag(tok string) bool {
 		return true
 	}
 	return false
+}
+
+// rePartOrYear is what a name may put after a title's hyphen itself:
+// "Movie-2010", "Movie-cd1".
+var rePartOrYear = regexp.MustCompile(`(?i)^(?:(?:19|20)\d\d|(?:cd|dis[ck]|part|pt)\d+)$`)
+
+// onlyTitleWords says s ends in a word and has no digit and no word a release
+// name adds to the title. In doubt it says no.
+func onlyTitleWords(s string) bool {
+	if strings.ContainsAny(s, "0123456789") || strings.TrimRight(s, " ._") != s || len(KnownEditions(s)) > 0 {
+		return false
+	}
+	return !slices.ContainsFunc(reSeparators.Split(s, -1), func(w string) bool {
+		return isTag(w) || slices.ContainsFunc(strings.FieldsFunc(w, func(r rune) bool { return r == '-' || r == '+' || r == '_' }), func(w string) bool {
+			low := strings.ToLower(w)
+			return isTag(w) || isLangWord(w) || notGroupWords[low] || low == "limited" || low == "nordic"
+		})
+	})
+}
+
+// IsTitleEnd says g is no group but the end of a title with a hyphen: "Man"
+// of "Spider-Man 1080p".
+func IsTitleEnd(name, g string) bool {
+	before, after, ok := strings.Cut(name, "-"+g)
+	return ok && g != "" && before != "" && onlyTitleWords(before) && !rePartOrYear.MatchString(g) &&
+		(after == "" || strings.ContainsAny(after[:1], " ._([{"))
 }
 
 // HasTag says one of the words of s is a quality, source or language tag.
