@@ -704,6 +704,7 @@
 	"server.shows.now-follows": "{name} now follows {source}",
 	"server.shows.season-keep-up-to-date": "{name} season {number}: Keep up to date {word}",
 	"server.shows.season-keep-up-to-date-on": "{name} season {number}: Keep up to date on for {episodes} episodes",
+	"server.shows.season-search-names-changed": "{name} season {number}: search names changed",
 	"server.shows.new-seasons-new-episodes-removed-no": "{name}: {seasonsadded} new seasons, {episodesadded} new episodes, {episodesremoved} removed, {episodesdropped} no longer listed but kept",
 	"server.shows.future-seasons-only": "{name}: Future seasons only",
 	"server.shows.adopted-from-episodes-in-files": "Adopted {name} from {folder}: {episodes} episodes in {adopted} files",

@@ -228,6 +228,13 @@ type ShowNumbers struct {
 	// Name is the episode name a single-episode or daily name gives after its
 	// numbers ("Show.S07E13.Ultimatum.1080p": "Ultimatum"); "" when none.
 	Name string `json:"name,omitempty"`
+	// SeasonByName says the season was given by its name ("Show Rising 05"),
+	// so it is the show's own season, however releases number it.
+	SeasonByName bool `json:"-"`
+	// SeasonGiven is another season number beside that name ("Show Rising
+	// S05"): it must be the one releases use for the season named. Beside
+	// running numbers it is the season named, which must have all of them.
+	SeasonGiven int `json:"-"`
 }
 
 // IsShow says whether the name is a show Release (any kind but movie).
@@ -253,6 +260,11 @@ func (r *Result) MoreAudio() bool {
 func Parse(name string, h Hints) Result {
 	if h.Music {
 		return parseMusic(name, h)
+	}
+	if file, ok := QuotedFile(name); ok {
+		r := Parse(file, h)
+		r.Original = name
+		return r
 	}
 	r := Result{Original: name, Kind: sure("movie")}
 	flags := map[string]bool{}
@@ -451,7 +463,8 @@ func Parse(name string, h Hints) Result {
 	body = strings.ReplaceAll(body, "_", " ")
 	// "[Group].Title.-.05.[1080p]": a dotted anime name reads like a
 	// spaced one (same length, so the places found stay right).
-	if lead != "" && !strings.Contains(strings.TrimSpace(body), " ") {
+	dotted := lead != "" && !strings.Contains(strings.TrimSpace(body), " ")
+	if dotted {
 		body = strings.ReplaceAll(body, ".", " ")
 	}
 	sh, pre, kana, post, isShow, backwards := bracketTitleShow(body, lead != "", h.Show)
@@ -459,6 +472,10 @@ func Parse(name string, h Hints) Result {
 		var start, end int
 		if sh, start, end, isShow = findShow(body, lead != "", h.Show); isShow {
 			pre, post = body[:start], body[end:]
+		} else if glued := spaceGluedNumber(body); dotted && h.Show && glued != body {
+			if sh, start, end, isShow = findShow(glued, true, true); isShow {
+				pre, post = glued[:start], glued[end:]
+			}
 		}
 	}
 	if isShow {

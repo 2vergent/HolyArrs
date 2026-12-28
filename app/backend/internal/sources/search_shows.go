@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -77,6 +76,8 @@ type showSet struct {
 	// seasonNames are the show's real season names by season number, which
 	// Releases may use instead of "S02".
 	seasonNames map[int]string
+	// seasonWords are the other names a person gave the seasons.
+	seasonWords map[int][]mediafiles.SeasonWord
 	// upgrades are the Slots a release policy says the Release judged now improves, with its reason; judgeShow sets it per Release.
 	upgrades map[int64]string
 	// otherCopy is what other copies take of each episode Item, when this is
@@ -119,7 +120,7 @@ func (s *Searcher) loadShow(ctx context.Context, ti mediafiles.Title, ver mediaf
 	if err != nil {
 		return set, err
 	}
-	set.seasonNames = mediafiles.SeasonNamesOf(parts)
+	set.nameSeasons(parts)
 	partKept, partLive := map[int64]bool{}, map[int64]bool{}
 	for _, p := range parts {
 		partKept[p.ID] = p.KeepUpToDate && p.DroppedAt == nil
@@ -196,7 +197,7 @@ func (s *Searcher) loadShow(ctx context.Context, ti mediafiles.Title, ver mediaf
 }
 
 func (set showSet) ref() mediafiles.TitleRef {
-	r := mediafiles.TitleRef{ID: set.ti.ID, Name: set.ti.SearchName(), Aliases: set.ti.SearchAliases(), Kind: "show", SeasonNames: set.seasonNames}
+	r := mediafiles.TitleRef{ID: set.ti.ID, Name: set.ti.SearchName(), Aliases: set.ti.SearchAliases(), Kind: "show", SourceIDs: set.ti.SourceIDs, SeasonNames: set.seasonNames, SeasonWords: set.seasonWords}
 	if set.ti.Year != nil {
 		r.Year = *set.ti.Year
 	}
@@ -211,11 +212,7 @@ const sourceIDRule = "source_id"
 
 // sameID says the ids a Source gives for a release are this show's (TVDB
 // or IMDb), so the release is the show's even when its name or year is not.
-func (set showSet) sameID(it Item) bool {
-	tvdb, _ := strconv.Atoi(set.ti.SourceIDs["tvdb"])
-	imdb := strings.TrimLeft(strings.TrimPrefix(set.ti.SourceIDs["imdb"], "tt"), "0")
-	return it.TVDB > 0 && it.TVDB == tvdb || it.IMDb != "" && it.IMDb == imdb
-}
+func (set showSet) sameID(it Item) bool { return idsAre(set.ti.SourceIDs, it) }
 
 // labels names each episode Slot, like S01E02.
 func (set showSet) labels() map[int64]string {
@@ -291,6 +288,7 @@ func (s *Searcher) judgeShow(ctx context.Context, set showSet, all []found, hand
 	vs := make([]mediafiles.Verdict, len(all))
 	ms := make([]mediafiles.Match, len(all))
 	byIDs := make([]bool, len(all))
+	namesake, doubts := s.namesakes(ctx, tref), make([]doubt, len(all))
 	var asks []policyAsk
 	if body.ReleasePolicy != "" && s.ReleasePolicy != nil {
 		set.protected = map[int64]bool{}
@@ -305,8 +303,10 @@ func (s *Searcher) judgeShow(ctx context.Context, set showSet, all []found, hand
 		rels[i] = mediafiles.ReleaseFacts{Name: f.item.Title, Parse: p, Size: f.item.Size, Protocol: f.item.Protocol, Seeders: f.item.Seeders, ClaimedSeeders: f.item.ClaimedSeeders,
 			PublishedAt: f.item.Published, InfoHash: f.item.InfoHash, SourcePriority: f.src.Priority, Freeleech: f.item.Freeleech, Dangerous: bad.has(listingHash(f.item.InfoHash, f.item.Link), f.item.Title)}
 		m := mediafiles.MatchRelease(p, []mediafiles.TitleRef{tref})
-		byID := m.Title == nil && (f.byID || set.sameID(f.item))
-		if byID {
+		sameID := f.byID || set.sameID(f.item)
+		doubts[i] = namesake(f, p, sameID)
+		byID := sameID // kept with the Release even when the name says it too: a show of the same name may be added while it waits
+		if byID && m.Title == nil {
 			m = mediafiles.Match{Title: &tref, Conf: releasename.Sure, Detail: tref.Name + " by the id the Source gives"}
 		}
 		ms[i], byIDs[i] = m, byID
@@ -351,6 +351,10 @@ func (s *Searcher) judgeShow(ctx context.Context, set showSet, all []found, hand
 		rels[i].WholeMinutes = ss.WholeMinutes
 		rels[i].Parse.Languages = mediafiles.AudioNamed(rels[i], ss)
 		vs[i] = copyChoiceVerdict(set.ti, set.ver, body.Language, "", rels[i], mediafiles.Judge(rels[i], ss, body), checks.NameShowsAudio)
+		if doubts[i].why != "" { // after the other reasons, which a person picking by hand needs to see
+			vs[i].Passed, vs[i].Outcome, vs[i].HoldUntil = false, "refused", nil
+			vs[i].Reasons = append(vs[i].Reasons, matchFail(doubts[i].rule, doubts[i].why))
+		}
 	}
 	s.refuseLive(ctx, all, vs)
 	if set.window > 0 {

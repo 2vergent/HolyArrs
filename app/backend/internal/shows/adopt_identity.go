@@ -206,7 +206,7 @@ func (x *episodeIndex) matchFile(p releasename.Result, base, order string) fileM
 		if plain := releasename.Parse(base, releasename.Hints{Show: true}).Show; plain != nil && len(plain.Seasons) == 0 {
 			abs = nil // "Show Rising - 03": the season's third, not a running number beside it
 		}
-		m := x.bySeasonEpisode(n.Seasons[0], n.Episodes, abs, names, why)
+		m := x.bySeasonEpisode(n.Seasons[0], n.Episodes, abs, names, why, n.SeasonByName)
 		m.season, m.numbered = n.Seasons[0], true
 		return m
 	}
@@ -230,7 +230,9 @@ func (x *episodeIndex) every(nums []int, ok func(i, n int) bool) []int {
 	return out
 }
 
-func (x *episodeIndex) bySeasonEpisode(season int, nums, abs []int, names fileNames, why string) fileMatch {
+// bySeasonEpisode places a file by its season and episode numbers; own says
+// the season was given by its name, so they are the show's own numbers.
+func (x *episodeIndex) bySeasonEpisode(season int, nums, abs []int, names fileNames, why string, own bool) fileMatch {
 	label := fmt.Sprintf("S%02dE%02d", season, nums[0])
 	if len(nums) > 1 {
 		label += fmt.Sprintf("-E%02d", nums[len(nums)-1])
@@ -243,6 +245,9 @@ func (x *episodeIndex) bySeasonEpisode(season int, nums, abs []int, names fileNa
 	sets := [][]int{named, stored}
 	if x.tvdb {
 		sets = [][]int{stored, named}
+	}
+	if own {
+		sets = [][]int{stored}
 	}
 	sets = slices.CompactFunc(slices.DeleteFunc(sets, func(s []int) bool { return s == nil }), slices.Equal[[]int])
 	m := x.settle(sets, names, abs, len(nums), true, "number says "+label)
