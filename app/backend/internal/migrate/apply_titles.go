@@ -276,6 +276,10 @@ func (r *run) title(it Item) (string, string) {
 				c.Seasons, c.EpisodeOrder, c.NewSeasons, c.SeasonFolders = library.SeasonsAll, t.EpisodeOrder, t.NewSeasons, t.SeasonFolders
 			}
 			var e error
+			if c.Source, e = r.sourceWithFiles(sid, t); e != nil {
+				r.deferred = true
+				return e
+			}
 			actx := r.ctx
 			if r.noWait {
 				actx = library.WithoutAdoptWait(actx)
@@ -388,17 +392,9 @@ func (r *run) title(it Item) (string, string) {
 			_ = shows.New(r.m.Library).SetSeason(r.ctx, id, n, false, r.by) // a season the show does not have is fine
 		}
 	}
+	offNote := ""
 	if other == "" {
-		bySeason := map[int][]int{}
-		for _, e := range t.EpisodesOff {
-			bySeason[e.Season] = append(bySeason[e.Season], e.Episode)
-		}
-		for n, eps := range bySeason {
-			_ = shows.New(r.m.Library).SkipEpisodes(r.ctx, id, n, eps, r.by) // a season the show does not have is fine
-		}
-		if t.Kind == "show" && fk != nil {
-			_ = r.applyFourKShowKeep(id, fk)
-		}
+		offNote = r.keepEpisodesOff(id, t, fk)
 	}
 	d := "uses the folder " + filepath.ToSlash(dir) + " where it is"
 	if noFiles {
@@ -422,8 +418,7 @@ func (r *run) title(it Item) (string, string) {
 		r.attnTitle, r.here = id, other
 		d = seasonsNote(d, other, !noFiles && fallback == "")
 	}
-	d += placedWords(placed, freed) + r.aliasNote(id, t)
-	d += fourKNote
+	d += placedWords(placed, freed) + r.aliasNote(id, t) + offNote + fourKNote
 	d = skippedNote(d, musicSkipped)
 	if noFiles {
 		return ResCreated, d
@@ -728,8 +723,8 @@ func (r *run) keepForFourK(id int64, t *TitlePlan, fk *FourKPlan, other string) 
 // copy's. A season the 4K app does not list (newer than its data) is left to
 // follow the main copy. When the 4K Version itself is off (or in a look-only
 // folder), its Version flag already keeps all inherited Slots off. It is safe
-// to run again.
-func (r *run) applyFourKShowKeep(titleID int64, fk *FourKPlan) error {
+// to run again. off are its switched-off episodes by their numbers here.
+func (r *run) applyFourKShowKeep(titleID int64, fk *FourKPlan, off []sources.EpisodeNumber) error {
 	if fk == nil || !fk.KeepUpToDate {
 		return nil
 	}
@@ -745,8 +740,8 @@ func (r *run) applyFourKShowKeep(titleID int64, fk *FourKPlan) error {
 	for _, s := range fk.seasonsOn {
 		listed[s] = true
 	}
-	offEp := make(map[sources.EpisodeNumber]bool, len(fk.EpisodesOff))
-	for _, ep := range fk.EpisodesOff {
+	offEp := make(map[sources.EpisodeNumber]bool, len(off))
+	for _, ep := range off {
 		offEp[ep] = true
 	}
 	return r.m.Store.Write(r.ctx, func(tx *sql.Tx) error {
