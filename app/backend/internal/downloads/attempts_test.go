@@ -700,6 +700,11 @@ func TestOptionalJournalPackDoesNotBindRecreatedSecondarySlot(t *testing.T) {
 			if _, err := database.Insert(tx, "slots", &second, domain.System); err != nil {
 				return err
 			}
+			// A Slot id is never handed out again on its own, so put it back.
+			if _, err := tx.Exec("UPDATE slots SET id = ? WHERE id = ?", originalID, second.ID); err != nil {
+				return err
+			}
+			second.ID = originalID
 			_, err := tx.Exec("UPDATE slots SET created_at = ? WHERE id = ?", database.FormatTime(originalCreated.Add(time.Hour)), second.ID)
 			return err
 		}); err != nil {
