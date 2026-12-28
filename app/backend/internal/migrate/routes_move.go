@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/HolyArrs/holyarrs/app/backend/internal/accounts"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/jobs"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 )
@@ -53,13 +54,20 @@ func moveInput(w http.ResponseWriter, r *http.Request) (MoveInput, bool) {
 		}
 	}
 	in.Limited, in.Grant = false, nil
-	if by, ok := webserver.From(r.Context()); ok && by.Role != webserver.RoleOwner {
-		for _, v := range in.People {
-			if v == PersonAdmin {
-				webserver.Fail(w, http.StatusForbidden, "only the owner can make admins")
-				return in, false
-			}
+	by, signedIn := webserver.From(r.Context())
+	for _, v := range in.People {
+		if v != PersonAdmin || !signedIn {
+			continue
 		}
+		if by.Role != webserver.RoleOwner {
+			webserver.Fail(w, http.StatusForbidden, "only the owner can make admins")
+			return in, false
+		}
+		if !accounts.MayMakeAdmin(w, by) {
+			return in, false
+		}
+	}
+	if signedIn && by.Role != webserver.RoleOwner {
 		in.Limited = true
 		for _, p := range by.Effective() {
 			in.Grant = append(in.Grant, string(p))
