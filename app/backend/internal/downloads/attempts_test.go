@@ -531,6 +531,11 @@ func TestOptionalJournalDoesNotBindReusedIDs(t *testing.T) {
 				if _, err := database.Insert(tx, "slots", &sl, domain.System); err != nil {
 					return err
 				}
+				// A Slot id is never handed out again on its own, so put it back.
+				if _, err := tx.Exec("UPDATE slots SET id = ? WHERE id = ?", w.slotID, sl.ID); err != nil {
+					return err
+				}
+				sl.ID = w.slotID
 				if _, err := database.Insert(tx, "releases", &rel, domain.System); err != nil {
 					return err
 				}
