@@ -3126,5 +3126,10 @@
 	"server.library.deleted-files-of": "Deleted {held} files of {name}",
 	"server.migrate.only-the-owner-can-make-admins": "only the owner can make admins",
 	"server.migrate.you-don-t-have-this-permission": "you don't have this permission yourself, so it is not given",
+	"server.importer.as-it-is-not-allowed-by": "{d}; as {step} it is not allowed by the Pick rules \"{rules}\"",
+	"server.importer.file-is-p-x-shown-as": "file is {size}p ({w}x{h}, shown as {shown}x{h2}), its file name said {claim}p",
+	"server.importer.file-is-p-x-shown-as-2": "file is {size}p ({w}x{h}, shown as {shown}x{h2}), the Release name said {claim}p",
+	"server.importer.file-is-p-x-its-file": "file is {size}p ({w}x{h}), its file name said {claim}p",
+	"server.importer.file-is-p-x-the-release": "file is {size}p ({w}x{h}), the Release name said {claim}p",
 	"server.downloads.never-seen-in-after-it-was": "never seen in {name} after it was sent; its own log may say why"
 }
