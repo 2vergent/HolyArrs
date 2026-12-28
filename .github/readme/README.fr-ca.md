@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Commanditaires"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.18: importer un dossier d'artiste ne touche plus à vos fichiers de musique.** Les fichiers que vous avez supprimés à la main s'affichent comme manquants et peuvent être recherchés de nouveau, la recherche trouve plus d'épisodes d'animes, et une deuxième copie d'un film reste avec le bon titre. [Voir les nouveautés](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.19: une piste de commentaires ne compte plus comme votre langue.** L'importation à la main trouve la série même quand seul le dossier au-dessus de la saison porte son nom. Les noms norvégiens et danois sont associés au bon film, et un serveur sans musique ne télécharge plus de pochettes d'albums. [Voir les nouveautés](https://holyarrs.com/whats-new/)
 
 > Chaque affiche, bande-annonce et note dans ton HolyArrs vient d'un serveur que je fais rouler et que je paie moi-même, pour que ça reste gratuit pour tout le monde. Si HolyArrs a rendu ta soirée cinéma un peu plus agréable, un commanditaire garde les lumières allumées pour nous tous 💛
 >

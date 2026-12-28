@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.18: importing an artist folder leaves your music files alone.** Files you deleted by hand show as missing and can be looked for again, the search finds more anime episodes, and a second copy of a movie stays with the right title. [See what's new](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.19: a commentary track no longer counts as your language.** Importing by hand finds the show when only the folder above the season names it, Norwegian and Danish names match their movie, and a server without music no longer downloads music covers. [See what's new](https://holyarrs.com/whats-new/)
 
 > Every poster, trailer and score in your HolyArrs comes from a server I run and pay for myself, so it stays free for everyone. If HolyArrs made movie night a little better, a sponsor keeps the lights on for all of us 💛
 >

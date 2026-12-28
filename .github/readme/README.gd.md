@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Luchd-taice"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.18: chan atharraich ion-phortadh pasgan neach-ealain na faidhlichean ciùil agad.** Nochdaidh faidhlichean a sguab thu às le làimh mar fheadhainn a dhìth is gabhaidh an lorg a-rithist, lorgaidh an rannsachadh barrachd eapasodan anime, is fuirichidh an dàrna leth-bhreac de fhilm leis an tiotal cheart. [Faic na tha ùr](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.19: cha chunntar trac aithris mar do chànan tuilleadh.** Lorgaidh an t-ion-phortadh de làimh an t-sreath fiù ’s mura h-eil ach am pasgan os cionn an t-seusain ga h-ainmeachadh. Freagraidh ainmean Nirribheach is Danmhairgeach ris an fhilm aca, agus cha luchdaich frithealaiche gun cheòl còmhdaichean ciùil a-nuas tuilleadh. [Faic na tha ùr](https://holyarrs.com/whats-new/)
 
 > Thig gach postair, trèilear is rangachadh san HolyArrs agad o fhrithealaiche a ruitheas mi is a phàigheas mi fhìn, gus am fuirich e an-asgaidh dhan a h-uile duine. Ma rinn HolyArrs oidhche nam filmichean beagan na b’ fheàrr dhut, cumaidh an taic agad an solas air dhuinn uile 💛
 >

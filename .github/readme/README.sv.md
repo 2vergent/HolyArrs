@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.18: import av en artistmapp låter dina musikfiler vara i fred.** Filer du har raderat för hand visas som saknade och kan sökas efter igen, sökningen hittar fler animeavsnitt, och en andra kopia av en film stannar hos rätt titel. [Se vad som är nytt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.19: ett kommentarspår räknas inte längre som ditt språk.** Manuell import hittar serien även när bara mappen ovanför säsongen har namnet, norska och danska namn matchar sin film, och en server utan musik laddar inte längre ner musikomslag. [Se vad som är nytt](https://holyarrs.com/whats-new/)
 
 > Varje affisch, trailer och betyg i ditt HolyArrs kommer från en server som jag driver och betalar själv, så att det förblir gratis för alla. Om HolyArrs har gjort filmkvällen lite bättre håller en sponsor lamporna tända för oss alla 💛
 >
