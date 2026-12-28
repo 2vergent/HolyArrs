@@ -205,7 +205,7 @@ export { sortTitles } from './table.ts';
 export { splitSteps } from './organise.ts';
 export { statusCounts } from './import-view.ts';
 export { statusLabel } from './import-view.ts';
-export { canTick, tickCounts } from './import-view.ts';
+export { canCopy, canTick, tickCounts } from './import-view.ts';
 export { startChoices, defaultSecond } from './title-defaults.ts';
 export { defaultsQuality } from './title-defaults.ts';
 export { startDir } from './table.ts';
