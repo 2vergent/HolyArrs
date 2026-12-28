@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.16: 100 idiomes, regles de neteja més segures i Biblioteques grans més ràpides.** Mentre un disc o un servidor multimèdia no estigui disponible, les regles de neteja no suprimeixen res. Les Biblioteques grans s'obren més de pressa i s'hi navega amb més fluïdesa, i els indexadors nous ara apareixen sols a l'app. [Mira què hi ha de nou](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: importar la carpeta d'un artista no toca els teus fitxers de música.** Els fitxers que has esborrat a mà surten com a absents i es poden tornar a cercar, la cerca troba més episodis d'anime, i una segona còpia d'una pel·lícula es queda amb el títol correcte. [Mira què hi ha de nou](https://holyarrs.com/whats-new/)
 
 > Cada pòster, tràiler i puntuació del teu HolyArrs ve d'un servidor que porto i pago jo mateix, perquè segueixi sent gratuït per a tothom. Si HolyArrs t'ha fet la nit de pel·lícula una mica millor, un patrocini ens manté els llums encesos a tots 💛
 >

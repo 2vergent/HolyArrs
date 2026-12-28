@@ -126,7 +126,7 @@ func (im *Importer) byHandTitle(ctx context.Context, db *sql.DB, cache map[int64
 }
 
 func episodeRef(it mediafiles.Item) mediafiles.EpisodeRef {
-	r := mediafiles.EpisodeRef{ItemID: it.ID}
+	r := mediafiles.EpisodeRef{ItemID: it.ID, Alias: it.Numbers.OtherNumber()}
 	if it.Numbers.Season != nil {
 		r.Season = *it.Numbers.Season
 	}
@@ -337,6 +337,7 @@ func (im *Importer) ImportByHand(ctx context.Context, items []ByHandItem, by dom
 		}
 		out = append(out, r)
 	}
+	im.clearByHand(ctx, out)
 	return out, nil
 }
 
@@ -647,6 +648,7 @@ func (im *Importer) recordByHand(ctx context.Context, r *ByHandResult, src, targ
 	}
 	heldRel := ""
 	if rec.old != nil {
+		step.ReplacesFileID = &rec.old.ID
 		heldRel = rec.old.RelativePath + "#replaced-" + strconv.FormatInt(rec.old.ID, 10)
 		if rec.held != "" {
 			if hr, err := filepath.Rel(lf.Path, rec.held); err == nil {

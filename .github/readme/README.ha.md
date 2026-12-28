@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Masu ba da tallafi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.16: harsuna 100, ƙa'idojin tsaftacewa da suka fi aminci, da manyan Laburarori da suka fi sauri.** Idan ba a haɗa faifai ba ko an kasa haɗawa da sabar media, ƙa'idojin tsaftacewa za su jira, ba za su goge komai ba. Manyan Laburarori sun fi saurin buɗewa da gungurawa, kuma yanzu sabbin shafukan indexer na bayyana da kansu. [Ku ga abin da ke sabo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: shigo da babban fayil na mawaƙi ba ya taɓa fayilolin kiɗanku.** Fayilolin da kuka goge da hannu suna bayyana a matsayin waɗanda babu kuma ana iya sake nemansu, bincike na gano ƙarin kashi na anime, kuma kwafi na biyu na fim yana zama da take daidai. [Ku ga abin da ke sabo](https://holyarrs.com/whats-new/)
 
 > Kowace fosta, kowane trailer da kowane maki a HolyArrs ɗinku na zuwa ne daga sabar da nake gudanarwa kuma nake biyan kuɗinta da kaina, don kowa ya ci gaba da amfani da ita kyauta. Idan HolyArrs ta ƙara wa daren kallon fim ɗinku daɗi, tallafinku zai taimaka sabar ta ci gaba da aiki domin mu duka 💛
 >

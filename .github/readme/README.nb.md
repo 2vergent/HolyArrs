@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.16: 100 språk, tryggere opprydningsregler og bedre fart i store biblioteker.** Opprydningsreglene venter så lenge en disk eller en medieserver ikke er tilgjengelig. Store biblioteker er raskere å åpne og scrolle i, og nye indeksersider dukker nå opp av seg selv. [Se hva som er nytt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: når du importerer en artistmappe, blir musikkfilene dine liggende.** Filer du har slettet for hånd, vises som manglende og kan letes etter på nytt, søket finner flere anime-episoder, og en ekstra kopi av en film havner under riktig tittel. [Se hva som er nytt](https://holyarrs.com/whats-new/)
 
 > Hver eneste plakat, trailer og vurdering i HolyArrs kommer fra en server jeg drifter og betaler for selv, slik at det forblir gratis for alle. Hvis HolyArrs har gjort filmkvelden din litt bedre, holder en sponsor lyset på for oss alle 💛
 >

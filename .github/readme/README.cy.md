@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Noddwyr"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.16: 100 iaith, rheolau clirio mwy diogel, a llyfrgelloedd mawr cyflymach.** Dydy'r rheolau clirio'n dileu dim tra bod gyriant heb ei gysylltu neu weinydd cyfryngau ddim ar gael. Mae llyfrgelloedd mawr yn agor ac yn sgrolio'n gyflymach, ac mae mynegeiwyr newydd bellach yn ymddangos ar eu pennau eu hunain. [Gweld beth sy'n newydd](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: mae mewnforio ffolder artist yn gadael eich ffeiliau cerddoriaeth fel y maent.** Mae ffeiliau a ddilëwyd gennych â llaw yn ymddangos fel rhai ar goll a gellir chwilio amdanynt eto, mae'r chwiliad yn dod o hyd i fwy o benodau anime, ac mae ail gopi o ffilm yn aros gyda'r teitl cywir. [Gweld beth sy'n newydd](https://holyarrs.com/whats-new/)
 
 > Daw pob poster, trelar a sgôr yn eich HolyArrs o weinydd rwy'n ei redeg ac yn talu amdano fy hun, felly mae'n aros yn rhad ac am ddim i bawb. Os gwnaeth HolyArrs noson ffilm ychydig yn well, mae nawdd yn cadw'r goleuadau ymlaen i ni i gyd 💛
 >

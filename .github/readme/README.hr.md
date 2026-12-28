@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.16: 100 jezika, sigurnija pravila čišćenja i brži rad velikih biblioteka.** Dok je disk ili medijski poslužitelj nedostupan, pravila čišćenja ništa ne brišu. Velike biblioteke brže se otvaraju i listaju, a novi indekseri sada se pojavljuju sami. [Pogledaj što je novo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: uvoz mape izvođača ostavlja tvoje glazbene datoteke na miru.** Datoteke koje si ručno obrisao prikazuju se kao nedostajuće i mogu se ponovno potražiti, pretraga pronalazi više anime epizoda, a druga kopija filma ostaje uz pravi naslov. [Pogledaj što je novo](https://holyarrs.com/whats-new/)
 
 > Svaki poster, trailer i ocjena u tvom HolyArrsu dolazi sa servera koji sâm vodim i plaćam, da ostane besplatan za sve. Ako ti je HolyArrs malo uljepšao filmsku večer, sponzorstvo drži svjetla upaljenima za sve nas 💛
 >

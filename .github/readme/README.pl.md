@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.16: 100 języków, bezpieczniejsze reguły porządkowania i szybsze działanie dużych bibliotek.** Gdy dysk albo serwer multimediów jest niedostępny, reguły porządkowania niczego nie usuwają. Duże biblioteki szybciej się otwierają i przewijają, a nowe indeksery pojawiają się teraz same. [Co nowego](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: import folderu artysty nie rusza twoich plików z muzyką.** Pliki usunięte ręcznie są pokazywane jako brakujące i można ich znów poszukać, wyszukiwanie znajduje więcej odcinków anime, a druga kopia filmu zostaje przy właściwym tytule. [Co nowego](https://holyarrs.com/whats-new/)
 
 > Każdy plakat, zwiastun i ocena w twoim HolyArrs pochodzą z serwera, który sam utrzymuję i opłacam, żeby był darmowy dla wszystkich. Jeśli HolyArrs choć trochę umilił ci wieczór z filmem, sponsoring pozwala utrzymać to światło dla nas wszystkich 💛
 >
