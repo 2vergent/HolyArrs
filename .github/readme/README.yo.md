@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Àwọn alátìlẹ́yìn"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: àwọn eré tí a kó wá láti Sonarr ń rí àwọn fáìlì wọn.** Àwọn apá tó gùn ní ìlọ́po méjì àti àwọn apá àkànṣe ń bára mu dáadáa, àwọn àfojúsùn seeding torrent ń tẹ̀lé wọn wá nígbà ìkówọlé, a sì tún ń ka àwọn eré tí a wò lórí Jellyfin. [Wo àwọn nǹkan tuntun](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: kíkó fódà olórin wọlé kì í fọwọ́ kan àwọn fáìlì orin rẹ.** Àwọn fáìlì tí o fi ọwọ́ ara rẹ pa rẹ́ máa hàn pé kò sí, a sì lè tún wá wọn, ìwádìí ń rí àwọn apá anime púpọ̀ sí i, ẹ̀dà kejì fíìmù kan sì ń wà pẹ̀lú àkọlé tó tọ́. [Wo àwọn nǹkan tuntun](https://holyarrs.com/whats-new/)
 
 > Gbogbo pósítà, fídíò ìpolówó àti máàkì inú HolyArrs rẹ ń wá láti orí sáfà kan tí èmi fúnra mi ń bójú tó, tí mo sì ń sanwó rẹ̀, kí ó lè máa jẹ́ ọ̀fẹ́ fún gbogbo èèyàn. Tí HolyArrs bá ti mú kí alẹ́ fíìmù rẹ dùn sí i, àtìlẹ́yìn rẹ ló ń jẹ́ kí iná máa tàn fún gbogbo wa 💛
 >

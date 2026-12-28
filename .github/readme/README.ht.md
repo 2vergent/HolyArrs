@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Esponsò"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: seri ki soti nan Sonarr yo jwenn fichye yo.** Epizòd ki de fwa pi long ak epizòd espesyal yo matche byen, objektif seeding torrent yo vini lè ou enpòte, epi seri ou gade sou Jellyfin yo konte ankò. [Gade sa ki nouvo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: enpòte yon dosye atis pa touche fichye mizik ou yo.** Fichye ou te efase alamen parèt kòm manke epi ou ka chèche yo ankò, rechèch la jwenn plis epizòd anime, epi yon dezyèm kopi yon fim rete ak bon tit la. [Gade sa ki nouvo](https://holyarrs.com/whats-new/)
 
 > Chak afich, chak bann anons ak chak evalyasyon nan HolyArrs ou soti sou yon sèvè mwen jere epi mwen peye ak pwòp lajan mwen, konsa li rete gratis pou tout moun. Si HolyArrs fè sware fim ou yo yon ti jan pi bèl, yon esponsò ede kenbe limyè a limen pou nou tout 💛
 >

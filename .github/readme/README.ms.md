@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: rancangan yang dipindahkan dari Sonarr kini menemui failnya.** Episod dua kali panjang dan episod istimewa sudah sepadan, sasaran seeding torrent turut dibawa semasa import, dan rancangan yang ditonton di Jellyfin dikira semula. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: mengimport folder artis tidak mengusik fail muzik anda.** Fail yang anda padam sendiri ditunjukkan sebagai hilang dan boleh dicari semula, carian menemui lebih banyak episod anime, dan salinan kedua sesebuah filem kekal dengan tajuk yang betul. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
 
 > Setiap poster, treler dan skor dalam HolyArrs anda datang daripada pelayan yang saya jalankan dan bayar sendiri, supaya ia kekal percuma untuk semua orang. Jika HolyArrs menjadikan malam menonton filem anda sedikit lebih baik, seorang penaja membantu menghidupkan lampu untuk kita semua 💛
 >

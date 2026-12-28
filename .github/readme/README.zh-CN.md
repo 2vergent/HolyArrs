@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: 从 Sonarr 迁来的剧集能找到文件了。** 双倍时长的剧集和特别篇可以正确匹配，种子的做种目标会随导入一起带过来，在 Jellyfin 里看过的剧集也重新算作已观看。 [查看新功能](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: 导入艺人文件夹时，你的音乐文件原地不动。** 你手动删掉的文件会显示为缺失，可以重新查找；搜索能找到更多动画剧集；电影的第二个副本也会留在正确的条目下。 [查看新功能](https://holyarrs.com/whats-new/)
 
 > 你的 HolyArrs 里每一张海报、每一段预告片和每一个评分，都来自我自己运营、自己付费的服务器，所以它对所有人都免费。如果 HolyArrs 让你的电影之夜更好了一点，赞助一下，就能为我们所有人留着这盏灯 💛
 >

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: seriály přesunuté ze Sonarr najdou své soubory.** Dvojnásobně dlouhé epizody a speciály se správně spárují, cíle seedování torrentů se přenesou při importu a seriály zhlédnuté v Jellyfin se zase počítají. [Co je nového](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: import složky interpreta nechá vaše hudební soubory na pokoji.** Ručně smazané soubory se ukazují jako chybějící a dají se znovu vyhledat, hledání najde víc dílů anime a druhá kopie filmu zůstane u správného titulu. [Co je nového](https://holyarrs.com/whats-new/)
 
 > Každý plakát, trailer i hodnocení ve tvém HolyArrs pochází ze serveru, který sám provozuji a platím, aby zůstal zdarma pro všechny. Pokud ti HolyArrs udělal filmový večer o něco lepší, sponzorství nám všem udrží světla zapnutá 💛
 >

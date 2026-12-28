@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: 從 Sonarr 搬來的影集找得到檔案了。** 雙倍長度的集數和特別篇可以正確比對，種子的做種目標會隨匯入一起帶過來，在 Jellyfin 看過的影集也重新算作已觀看。 [查看新功能](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: 匯入藝人資料夾時，你的音樂檔案原封不動。** 你手動刪掉的檔案會顯示為缺少，可以重新尋找；搜尋能找到更多動畫集數；電影的第二份副本也會留在正確的項目下。 [查看新功能](https://holyarrs.com/whats-new/)
 
 > 你的 HolyArrs 裡每一張海報、每一支預告片和每一個評分，都來自我自己架設、自己付費的伺服器，所以它能對所有人保持免費。如果 HolyArrs 讓你的電影夜好過了一點，贊助能讓我們大家的燈一直亮著 💛
 >

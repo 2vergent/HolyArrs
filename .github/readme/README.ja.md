@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: Sonarrから移した番組が、ちゃんとファイルを見つけます。** 2倍の長さのエピソードやスペシャル回も正しく対応し、トレントのシード目標はインポートで引き継がれ、Jellyfinで見た番組も再び視聴済みになります。 [新機能を見る](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: アーティストのフォルダーを取り込んでも、音楽ファイルはそのままです。** 自分で削除したファイルは「なし」と表示されて、もう一度探せます。検索で見つかるアニメのエピソードが増え、同じ映画の2つ目のコピーも正しいタイトルに入ります。 [新機能を見る](https://holyarrs.com/whats-new/)
 
 > HolyArrs のポスター、予告編、スコアはすべて、私が自分で運営し費用を払っているサーバーから届いています。だから誰でも無料で使えます。HolyArrs で映画の夜が少しでも楽しくなったなら、スポンサーになってみんなの明かりを灯し続けてください 💛
 >

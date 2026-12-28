@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.17: serialele mutate din Sonarr își găsesc fișierele.** Episoadele de lungime dublă și cele speciale se potrivesc corect, țintele de seeding ale torrentelor vin la import, iar serialele văzute în Jellyfin contează din nou. [Vezi ce e nou](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.18: importul unui dosar de artist îți lasă fișierele de muzică la locul lor.** Fișierele pe care le-ai șters de mână apar ca lipsă și pot fi căutate din nou, căutarea găsește mai multe episoade anime, iar a doua copie a unui film rămâne la titlul corect. [Vezi ce e nou](https://holyarrs.com/whats-new/)
 
 > Fiecare poster, trailer și scor din HolyArrs-ul tău vine de la un server pe care îl țin și îl plătesc eu, ca să rămână gratuit pentru toată lumea. Dacă HolyArrs ți-a făcut seara de film puțin mai frumoasă, un sponsor ține luminile aprinse pentru noi toți 💛
 >
