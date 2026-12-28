@@ -152,7 +152,7 @@ func (r *run) downloader(it Item) (string, string) {
 	// that is left.
 	c, secret := r.downloaderKey(d)
 	if secret != "" {
-		what += "; keeps the " + keptWord(c) + " you typed to read it"
+		what += "; keeps the " + keptSecretWord(c) + " you typed to read it"
 	}
 	what += unseen
 	if r.dry {

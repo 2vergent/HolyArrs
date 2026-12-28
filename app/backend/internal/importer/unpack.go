@@ -55,7 +55,7 @@ func diskFull(err error) bool {
 }
 
 // fullMedia says whether c is a video or music file that is not a sample.
-func fullMedia(root string, c Candidate) bool {
+func fullMedia(root string, c Candidate, names ...string) bool {
 	if !IsMedia(candidateExt(c.Path)) {
 		return false
 	}
@@ -63,10 +63,10 @@ func fullMedia(root string, c Candidate) bool {
 	if err != nil {
 		rel = filepath.Base(c.Path)
 	}
-	return !isSample(rel, releasename.Parse(filepath.Base(c.Path), releasename.Hints{Size: c.Size}))
+	return !isSample(rel, releasename.Parse(filepath.Base(c.Path), releasename.Hints{Size: c.Size}), names...)
 }
 
-func unpackRars(ctx context.Context, downloadID int64, root string, cands []Candidate, rules FileRules, dryRun bool) (extra []Candidate, cleanup func(), why string) {
+func unpackRars(ctx context.Context, downloadID int64, root string, cands []Candidate, rules FileRules, dryRun bool, names ...string) (extra []Candidate, cleanup func(), why string) {
 	noop := func() {}
 	keep := checkPlanFrom(ctx)
 	if dryRun && !keep {
@@ -74,7 +74,7 @@ func unpackRars(ctx context.Context, downloadID int64, root string, cands []Cand
 	}
 	var firsts, others []string
 	for _, c := range cands {
-		if fullMedia(root, c) {
+		if fullMedia(root, c, names...) {
 			return nil, noop, ""
 		}
 		if unrar.IsVolume(c.Path) && unrar.IsFirstVolume(c.Path) {

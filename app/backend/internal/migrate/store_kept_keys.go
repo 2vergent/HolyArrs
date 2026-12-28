@@ -46,8 +46,8 @@ func (r *run) downloaderKey(d *DownloaderPlan) (secretsfile.MoveCredential, stri
 	return c, ""
 }
 
-// keptWord names the kept secret as its app does.
-func keptWord(c secretsfile.MoveCredential) string {
+// keptSecretWord names the kept secret as its app does.
+func keptSecretWord(c secretsfile.MoveCredential) string {
 	if c.Password != "" {
 		return "password"
 	}
@@ -143,7 +143,7 @@ func (r *run) fillKey(key string, id int64) string {
 		return ""
 	}
 	if r.dry {
-		return "it will keep the " + keptWord(c) + " you typed to read it"
+		return "it will keep the " + keptSecretWord(c) + " you typed to read it"
 	}
 	read := have
 	if err := r.m.Store.Write(r.ctx, func(tx *sql.Tx) error {
@@ -177,7 +177,7 @@ func (r *run) fillKey(key string, id int64) string {
 	}); err != nil {
 		return ""
 	}
-	words := "it now keeps the " + keptWord(c) + " you typed to read it"
+	words := "it now keeps the " + keptSecretWord(c) + " you typed to read it"
 	if have.AllowLocal && !read.AllowLocal {
 		words += " and may reach the local network"
 	}

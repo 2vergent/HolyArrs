@@ -22,6 +22,9 @@ const cantCheckShared = "HolyArrs could not check whether another torrent uses t
 // cantReach is why files stay when the client could not say where they are.
 func cantReach(dr domain.Downloader) string { return "HolyArrs could not reach " + dr.Name }
 
+// cantReadFolders is why files stay when the Library folders could not be read.
+const cantReadFolders = "HolyArrs could not read its Library folders"
+
 // sharedKeep says, for each id about to be removed with its files, why its
 // files must stay: another torrent in the same Downloader, not removed in
 // the same request, has data at, in or around the same place (a cross-seed),

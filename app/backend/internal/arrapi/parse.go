@@ -276,7 +276,7 @@ func (h *handler) parseShow(r *http.Request, name string, refs []mediafiles.Titl
 		// a season may go by its name ("Show Rising - 03").
 		// A film may be called like a show and its season ("Show Rising 2012").
 		film := !p.IsShow() && p.Year.Value > 0
-		h.addSeasonNames(r, name, refs)
+		mediafiles.AddSeasonNames(r.Context(), h.Store.Read(), refs)
 		if q := mediafiles.ParseForLibrary(name, releasename.Hints{Show: true}, refs); q.IsShow() && !(film && mediafiles.IsPack(q)) {
 			if !byID {
 				found = matched(q, refs)
@@ -323,20 +323,6 @@ func (h *handler) parseShow(r *http.Request, name string, refs []mediafiles.Titl
 	}
 	out["series"], out["episodes"] = ss[0], eps
 	return nil
-}
-
-// addSeasonNames gives the shows whose name is in a release name the real
-// names of their seasons; the rest of the Library's seasons stay unread.
-func (h *handler) addSeasonNames(r *http.Request, name string, refs []mediafiles.TitleRef) {
-	in := " " + releasename.CleanName(name) + " "
-	named := func(n string) bool {
-		return slices.ContainsFunc(releasename.NameForms(n), func(f string) bool { return f != "" && strings.Contains(in, " "+f+" ") })
-	}
-	for i := range refs {
-		if named(refs[i].Name) || slices.ContainsFunc(refs[i].Aliases, named) {
-			refs[i].SeasonNames = mediafiles.SeasonNamesOfTitle(r.Context(), h.Store.Read(), refs[i].ID)
-		}
-	}
 }
 
 // parsedEpisodes are the episodes of a show a parse names, picked the way
