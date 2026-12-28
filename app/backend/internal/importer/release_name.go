@@ -63,15 +63,16 @@ func (t Target) localName(rp releasename.Result, names []string) bool {
 		slices.ContainsFunc(rp.Languages, func(l string) bool { return l != "en" && !mediafiles.SameLanguage(l, own) })
 }
 
-// namesNothing reports a scrambled or short scene file name: one word that is
-// the release's group ("grp-rtd2"), or mixes letters and digits ("8f3a9c2b").
+// namesNothing reports a scrambled or short scene file name: the release's
+// group, alone or with one more word ("grp-rtd2"), or one word that mixes
+// letters and digits ("8f3a9c2b").
 func namesNothing(title, release string) bool {
 	w := mediafiles.FoldWords(title)
-	if len(w) != 1 {
-		return false
+	group := mediafiles.FoldWords(releasename.Parse(release, releasename.Hints{}).Group.Value)
+	if n := len(group); n > 0 && len(w) >= n && len(w) <= n+1 && slices.Equal(w[:n], group) {
+		return true
 	}
-	return slices.Equal(w, mediafiles.FoldWords(releasename.Parse(release, releasename.Hints{}).Group.Value)) ||
-		strings.ContainsAny(w[0], "0123456789") && strings.IndexFunc(w[0], unicode.IsLetter) >= 0
+	return len(w) == 1 && strings.ContainsAny(w[0], "0123456789") && strings.IndexFunc(w[0], unicode.IsLetter) >= 0
 }
 
 // readGrab fills in the grabbed release: its name, whether the Source's id
