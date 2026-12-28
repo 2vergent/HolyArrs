@@ -748,7 +748,7 @@ test("a 2,000-title list opens 100 at a time and searches", async ({ browser }) 
   await expect(p.getByTestId("group-row").filter({ hasText: "Titles" })).toContainText("2000");
   await p.getByRole("button", { name: "Show Titles" }).click();
   const sheet = p.getByRole("dialog", { name: "Titles" });
-  const rows = sheet.getByTestId("items-list").locator(".srow");
+  const rows = sheet.getByTestId("items-list").locator(".item");
   await expect(rows).toHaveCount(100);
   await expect(sheet.getByTestId("items-count")).toHaveText("Showing 100 of 2000");
   await sheet.getByRole("button", { name: "Show 100 more" }).click();
