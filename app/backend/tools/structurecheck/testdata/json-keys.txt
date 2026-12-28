@@ -475,6 +475,7 @@ cold
 collection
 collection_id
 collection_known
+collections
 colon
 color
 colour_blind
