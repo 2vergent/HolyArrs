@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.18: importuojant atlikėjo aplanką jūsų muzikos failai lieka nepaliesti.** Ranka ištrinti failai rodomi kaip trūkstami ir jų galima ieškoti iš naujo, paieška randa daugiau anime serijų, o antra filmo kopija lieka prie teisingo pavadinimo. [Žiūrėti, kas naujo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.19: komentarų garso takelis nebelaikomas jūsų kalba.** Importuojant ranka serialas atpažįstamas, net kai jo pavadinimas yra tik aplanke virš sezono, norvegiški ir daniški pavadinimai atitinka savo filmą, o serveris be muzikos nebesiunčia muzikos viršelių. [Žiūrėti, kas naujo](https://holyarrs.com/whats-new/)
 
 > Kiekvienas tavo HolyArrs plakatas, anonsas ir įvertinimas ateina iš serverio, kurį pats laikau ir apmoku, todėl visiems tai lieka nemokama. Jei HolyArrs padarė tavo filmų vakarą šiek tiek geresnį, rėmėjas padeda mums visiems išlaikyti šviesą 💛
 >

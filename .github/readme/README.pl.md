@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.18: import folderu artysty nie rusza twoich plików z muzyką.** Pliki usunięte ręcznie są pokazywane jako brakujące i można ich znów poszukać, wyszukiwanie znajduje więcej odcinków anime, a druga kopia filmu zostaje przy właściwym tytule. [Co nowego](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.19: ścieżka z komentarzem nie liczy się już jako twój język.** Import ręczny znajduje serial, nawet gdy jego nazwę ma tylko folder nad folderem sezonu. Norweskie i duńskie nazwy pasują do swoich filmów, a serwer bez muzyki nie pobiera już okładek muzycznych. [Co nowego](https://holyarrs.com/whats-new/)
 
 > Każdy plakat, zwiastun i ocena w twoim HolyArrs pochodzą z serwera, który sam utrzymuję i opłacam, żeby był darmowy dla wszystkich. Jeśli HolyArrs choć trochę umilił ci wieczór z filmem, sponsoring pozwala utrzymać to światło dla nas wszystkich 💛
 >

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.18: meta timporta fowlder ta' artist, il-fajls tal-mużika tiegħek ma jintmissux.** Il-fajls li ħassart b'idejk jidhru bħala neqsin u jistgħu jerġgħu jiġu mfittxija, it-tfittxija ssib aktar episodji ta' anime, u t-tieni kopja ta' film tibqa' mat-titlu t-tajjeb. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.19: traċċa ta' kummentarju ma tgħoddx aktar bħala l-lingwa tiegħek.** L-importazzjoni bl-idejn issib is-serje anke meta l-folder ta' fuq dak tal-istaġun biss isemmiha. Ismijiet Norveġiżi u Daniżi jaqblu mal-film tagħhom, u server bla mużika ma għadux iniżżel qoxriet tal-mużika. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
 
 > Kull poster, trailer u klassifikazzjoni f'HolyArrs tiegħek jiġi minn server li nħaddem u nħallas għalih jien stess, biex kollox jibqa' b'xejn għal kulħadd. Jekk HolyArrs għamillek is-serata tal-films xi ftit isbaħ, sponsor iżomm id-dawl mixgħul għalina lkoll 💛
 >
