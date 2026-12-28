@@ -93,6 +93,10 @@ type Choices struct {
 	// Names says what happens to the names of files already there and
 	// later imports: NamesKeep ("" too) or NamesRename.
 	Names string `json:"names,omitempty"`
+	// Limited and Grant hold what the person running the import may give: an
+	// admin only their own permissions. The server sets both on every request.
+	Limited bool     `json:"limited,omitempty"`
+	Grant   []string `json:"grant,omitempty"`
 }
 
 // Names choices: keep the files' names as they are (rename on import off),
@@ -284,10 +288,10 @@ type TitlePlan struct {
 	// lists thousands of episodes.
 	numbering []OldEpisode
 
-	Kind         string            `json:"kind"` // movie, show, artist
-	ID           string            `json:"id"`   // tmdb:603, tvdb:81189, mbid:<id>
-	IDs          map[string]string `json:"ids"`
-	Year         int               `json:"year,omitempty"`
+	Kind string            `json:"kind"` // movie, show, artist
+	ID   string            `json:"id"`   // tmdb:603, tvdb:81189, mbid:<id>
+	IDs  map[string]string `json:"ids"`
+	Year int               `json:"year,omitempty"`
 	// Library is the Library folder's path here; Folder its folder in it.
 	Library      string `json:"library"`
 	Folder       string `json:"folder"`

@@ -52,6 +52,19 @@ func moveInput(w http.ResponseWriter, r *http.Request) (MoveInput, bool) {
 			return in, false
 		}
 	}
+	in.Limited, in.Grant = false, nil
+	if by, ok := webserver.From(r.Context()); ok && by.Role != webserver.RoleOwner {
+		for _, v := range in.People {
+			if v == PersonAdmin {
+				webserver.Fail(w, http.StatusForbidden, "only the owner can make admins")
+				return in, false
+			}
+		}
+		in.Limited = true
+		for _, p := range by.Effective() {
+			in.Grant = append(in.Grant, string(p))
+		}
+	}
 	if !validNames(in.Names) {
 		webserver.Fail(w, http.StatusBadRequest, "names: choose keep or rename")
 		return in, false
