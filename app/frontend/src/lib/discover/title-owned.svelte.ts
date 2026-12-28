@@ -118,7 +118,9 @@ export function createOwnedTitle() {
 			if (goneFiles.length) return { kind: 'missing', label: t('mediafiles.state.missingFile'), gone: true, guarded: goneFiles.every((x) => x.file?.Protected) };
 			// A new copy is looked for in place of a file that is gone.
 			const trying = ownFiles.find((x) => x.state === 'searching' || x.state === 'chosen');
-			return { kind: 'missing', label: trying ? serverWords(trying.state_label) : t('discover.titleOwned.notDownloaded') };
+			// A found release that waits (a delay, an indexer's pick limit) says why.
+			const held = (o.slots ?? []).find((x) => x.state === 'held' && x.reason);
+			return { kind: 'missing', label: trying ? serverWords(trying.state_label) : t('discover.titleOwned.notDownloaded'), reason: held ? serverWords(held.reason) : undefined };
 		});
 		async function ownRun(what: 'search' | 'refresh' | 'keep') {
 			const o = owned;
