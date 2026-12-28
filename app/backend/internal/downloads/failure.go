@@ -667,10 +667,14 @@ func readFinishedIn(ctx context.Context, j Job, pm []domain.PathMap, saveRoot st
 	fi, err := os.Lstat(local)
 	// Only inside the save root or a path pair the owner set up: a Downloader
 	// never decides which folders HolyArrs reads. Outside them a folder lists
-	// nothing, not even one named like a file. The job's own folder is kept, so
+	// nothing but a file of its own name. The job's own folder is kept, so
 	// the import can name the one above it and Import again can find it.
 	inside := underAny(local, roots)
 	if err == nil && fi.IsDir() && !inside {
+		// Decypharr and zurg keep a one-file job in a folder named like the file.
+		if in, err := os.Lstat(filepath.Join(local, filepath.Base(local))); err == nil && !in.IsDir() {
+			return save, []File{{Name: base, Size: j.Size, Progress: 1}}
+		}
 		return content, nil
 	}
 	switch {
