@@ -466,12 +466,16 @@ func toolLibrary(h *Handlers, r *http.Request, who webserver.Caller, args map[st
 }
 
 func toolCalendar(h *Handlers, r *http.Request, who webserver.Caller, args map[string]any) (any, error) {
-	days := num(args, "days")
-	if days < 1 || days > 60 {
+	days, _ := strconv.Atoi(str(args, "days"))
+	if days < 1 {
 		days = 14
 	}
+	if days > 60 {
+		days = 60
+	}
 	from := h.clock().UTC()
-	to := from.AddDate(0, 0, int(days))
+	// The calendar stops before its "to" day, so ask for one more.
+	to := from.AddDate(0, 0, days+1)
 	return h.read(r, who, "/api/v1/calendar?from="+from.Format("2006-01-02")+"&to="+to.Format("2006-01-02"))
 }
 
