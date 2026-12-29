@@ -539,6 +539,25 @@
 
 <svelte:head><title>{t('library.import.title')} · HolyArrs</title></svelte:head>
 
+<!-- How the running scan or import stands: in the top card, and under the folders once they are listed. -->
+{#snippet status()}
+	{#if sent}
+		{@const through = throughNow(sent, scanCount(job?.ProgressNote))}
+		<div aria-live="polite" data-testid="adopt-progress">
+			<div class="bar"><ProgressBar value={sent.total ? (through / sent.total) * 100 : 0} label={t('library.import.progress')} /></div>
+			<p class="xs muted">{t('library.import.adoptCount', { done: through.toLocaleString(appLocale()), total: sent.total.toLocaleString(appLocale()) })} {t(handed ? 'library.import.closeOk' : 'library.import.keepOpen')}</p>
+			{#if waiting}<p class="xs muted" role="status" data-testid="adopt-waiting">{t('library.import.waiting', { left: waiting.left.toLocaleString(appLocale()), min: waiting.min.toLocaleString(appLocale()) })}</p>{/if}
+		</div>
+	{:else if running}
+		<div aria-live="polite">
+			<div class="bar"><ProgressBar value={(job?.Progress ?? 0) * 100} label={t('library.import.progress')} /></div>
+			<p class="xs muted">{scanned ? t(importKey('readCount', flat), { done: scanned.done.toLocaleString(appLocale()), total: scanned.total.toLocaleString(appLocale()) }) : job?.ProgressNote || (scanning ? t('library.import.reading', { word: w }) : t('library.import.adopting'))}</p>
+		</div>
+	{/if}
+	{#if silent}<p class="xs bad-text" role="status" data-testid="not-answering">{t('library.import.stillTrying')}</p>{/if}
+	{#if error}<p class="form-error" role="alert">{error}</p>{/if}
+{/snippet}
+
 <LibraryToolPage title={t('library.import.title')}>
 
 <p class="tp-msg good" data-testid="nothing-moved">
@@ -568,21 +587,7 @@
 			{@const cutFlat = !!folders.find((f) => f.id === cut?.lf)?.flat}
 			<p class="notice bad" role="status" data-testid="adopt-cut">{t(importKey(cut.key, cutFlat), { done: cut.done.toLocaleString(appLocale()), total: cut.total.toLocaleString(appLocale()) })}</p>
 		{/if}
-		{#if sent}
-			{@const through = throughNow(sent, scanCount(job?.ProgressNote))}
-			<div aria-live="polite" data-testid="adopt-progress">
-				<div class="bar"><ProgressBar value={sent.total ? (through / sent.total) * 100 : 0} label={t('library.import.progress')} /></div>
-				<p class="xs muted">{t('library.import.adoptCount', { done: through.toLocaleString(appLocale()), total: sent.total.toLocaleString(appLocale()) })} {t(handed ? 'library.import.closeOk' : 'library.import.keepOpen')}</p>
-				{#if waiting}<p class="xs muted" role="status" data-testid="adopt-waiting">{t('library.import.waiting', { left: waiting.left.toLocaleString(appLocale()), min: waiting.min.toLocaleString(appLocale()) })}</p>{/if}
-			</div>
-		{:else if running}
-			<div aria-live="polite">
-				<div class="bar"><ProgressBar value={(job?.Progress ?? 0) * 100} label={t('library.import.progress')} /></div>
-				<p class="xs muted">{scanned ? t(importKey('readCount', flat), { done: scanned.done.toLocaleString(appLocale()), total: scanned.total.toLocaleString(appLocale()) }) : job?.ProgressNote || (scanning ? t('library.import.reading', { word: w }) : t('library.import.adopting'))}</p>
-			</div>
-		{/if}
-		{#if silent}<p class="xs bad-text" role="status" data-testid="not-answering">{t('library.import.stillTrying')}</p>{/if}
-		{#if error}<p class="form-error" role="alert">{error}</p>{/if}
+		{#if !plan}{@render status()}{/if}
 		<p class="xs muted"><Words key="library.import.noMatchFiles" links={{ a: to('/library/import-files') }} /></p>
 	</section>
 
@@ -679,6 +684,8 @@
 					{t(picks.length === 1 ? 'library.import.adoptOne' : 'library.import.adoptMany', { n: picks.length.toLocaleString(appLocale()), word: w, words: ws })}
 				</Button>
 			</div>
+			<!-- A long list: the progress stays on screen while these folders are adopted. -->
+			<div class="status" class:pinned={!!sent}>{@render status()}</div>
 		</section>
 	{/if}
 {/if}
@@ -737,6 +744,10 @@
 		width: 100%;
 		margin-top: var(--s-4);
 	}
+	.status.pinned { position: sticky; bottom: 16px; z-index: 20; margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface-1); box-shadow: var(--shadow-card), 0 8px 28px color-mix(in srgb, var(--shade, #000) 18%, transparent); }
+	.status.pinned .bar { margin-top: 0; }
+	.status.pinned p:last-child { margin-bottom: 0; }
+	@media (max-width: 767px) { .status.pinned { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 8px); } }
 	/* The toolbar and the folders sit a step under the intro, as on the Library page. */
 	.checkbar { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin-top: 14px; }
 	.checkbar.held { opacity: 0.6; }

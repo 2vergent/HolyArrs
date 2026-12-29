@@ -29,6 +29,11 @@ describe('Import a library while the parts are being sent', () => {
 	it("moves the number inside a part from the job's own progress", () => {
 		expect(page).toContain('throughNow(sent, scanCount(job?.ProgressNote))');
 	});
+	it('keeps the progress on screen under the folders, not only in the top card (#2853)', () => {
+		expect(page).toContain('{#if !plan}{@render status()}{/if}');
+		expect(page).toContain('<div class="status" class:pinned={!!sent}>{@render status()}</div>');
+		expect(page).toMatch(/\.status\.pinned \{ position: sticky; bottom: /);
+	});
 	it('leads back to the folders that did not go through, and asks before ticks are lost', () => {
 		expect(page).toContain('scanFromFirstLeft(order, results, scanFrom)');
 		expect(page).toContain("t('library.import.scanAgain')");
