@@ -130,6 +130,14 @@ describe('status rows', () => {
 		]);
 	});
 
+	it('names the network a plugin brings when its Downloader is missing', () => {
+		const rows = buildRows({
+			checks: [{ key: 'no_downloader:soulseek', kind: 'no_downloader', subject: 'soulseek', state: 'warning', message: 'Sources find soulseek downloads, but no soulseek Downloader is set up, so none can be sent' } as never]
+		});
+		expect(rows.map((r) => r.name)).toEqual(['Downloader Soulseek']);
+		expect(rows[0].reason).toContain('no soulseek Downloader is set up');
+	});
+
 	it('shows no Downloader-group check row when it passes, so it never looks like a Downloader (#413)', () => {
 		const rows = buildRows({
 			states: [link('downloader', 1, 'running')],
@@ -157,6 +165,12 @@ describe('status rows', () => {
 			checks: [{ key: 'same_downloader:2', kind: 'same_downloader', subject: 'qBittorrent - Anime', state: 'warning', message: 'qBittorrent - Anime and qBittorrent both use the category "music", so downloads in it can show twice. Give qBittorrent - Anime its own category in Settings > Downloaders' } as never]
 		});
 		expect(rows.map((r) => r.reason)).toEqual(['qBittorrent - Anime and another Downloader both use the category "music", so downloads in it can show twice. Give qBittorrent - Anime its own category in Settings › Downloaders.']);
+	});
+
+	it('shows an unconfirmed send on its Downloader, fixed in Settings > Downloaders', () => {
+		const message = `HolyArrs can't tell whether Lab got 1 download. Look in Lab, then press Give up on it in Settings > Downloaders. A download already there stays`;
+		const rows = buildRows({ checks: [{ key: 'unconfirmed_send:1', kind: 'unconfirmed_send', subject: 'Lab', state: 'warning', message } as never] });
+		expect(rows.map((r) => [r.name, r.group, r.tone, r.reason, r.fix])).toEqual([['Not confirmed: Lab', 'downloaders', 'wait', message, '/settings/downloaders']]);
 	});
 
 	it('does not count a starting part as a problem', () => {

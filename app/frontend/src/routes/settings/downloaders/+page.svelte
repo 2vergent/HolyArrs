@@ -27,7 +27,7 @@
 	import { fetchSabKey } from '#lib/downloads/index.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
 	import { plainMessage as message } from '#lib/core/settings.ts';
-	import { ago } from '#lib/core/format.ts';
+	import { ago, protocolWord } from '#lib/core/format.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { live } from '#lib/core/live.svelte.ts';
 
@@ -269,8 +269,7 @@
 	async function abandonAttempt(d: DownloaderView, attempt: DownloaderAttempt) {
 		if (
 			!(await ask(
-				t('settings.downloaders.confirmAbandon', { release: attempt.release_id, slot: attempt.slot_id, name: d.name, app: kindWords[d.kind] })
-			, { yes: t('ui.ask.stop') }))
+				t('settings.downloaders.confirmSend', { release: attempt.release_name || t('settings.downloaders.releaseNumber', { id: attempt.release_id }), name: d.name, app: kindWords[d.kind] }), { yes: t('ui.ask.stop') }))
 		)
 			return;
 		abandoning = attempt.id;
@@ -278,6 +277,7 @@
 			await api.post(`/downloaders/${d.id}/attempts/${attempt.id}/abandon`);
 			toasts.push(t('settings.downloaders.abandoned'), 'ok', { body: t('settings.downloaders.checkFirst') });
 			await loadAttempts(d);
+			void recheckSettingsStatus('downloader');
 		} catch (err) {
 			toasts.push(t('settings.downloaders.abandonFailed'), 'fail', { body: message(err) });
 		} finally {
@@ -360,7 +360,7 @@
 	<Field id="dl-prio" label={t('settings.downloaders.priority')} hint={t('settings.downloaders.priorityHint')}>
 		<input id="dl-prio" class="input" type="number" min="1" max="50" bind:value={form.priority} />
 	</Field>
-{#if form.kind !== 'plugin'}<KindCategories id={isNew ? 0 : (editing?.id ?? 0)} main={form.category} bind:movies={form.category_movies} bind:shows={form.category_shows} bind:music={form.category_music} />{/if}
+{#if form.kind !== 'plugin'}<KindCategories id={isNew ? 0 : (editing?.id ?? 0)} main={form.category} ownOnly={form.own_only} bind:movies={form.category_movies} bind:shows={form.category_shows} bind:music={form.category_music} />{/if}
 <Field id="dl-tags" label={t('settings.downloaders.tags')} hint={t('settings.downloaders.tagsHint')}>
 	<TagInput id="dl-tags" bind:value={form.tags} describedby="dl-tags-hint" testid="dl-tags" />
 </Field>
@@ -531,7 +531,7 @@
 							<span class="name">{d.name}</span>
 							{#if results[d.id]}<TestTag ok={results[d.id].ok} text={results[d.id].text} app={kindWords[d.kind]} testid="downloader-version" />{/if}
 						</div>
-						<div class="sub">{kindWords[d.kind]} · {d.protocol === 'direct' ? 'HTTP / HTTPS' : d.protocol === 'soulseek' ? 'Soulseek' : d.protocol === 'usenet' ? t('settings.downloaders.usenetWord') : d.protocol === 'torrent' ? t('settings.downloaders.torrentsWord') : d.protocol}</div>
+						<div class="sub">{kindWords[d.kind]} · {d.protocol === 'usenet' ? t('settings.downloaders.usenetWord') : d.protocol === 'torrent' ? t('settings.downloaders.torrentsWord') : protocolWord(d.protocol)}</div>
 						<div class="sr-only">{hostOf(d.url)} · 
 							{t('settings.downloaders.priorityCategory', { priority: d.priority, category: d.category })}
 							{#if d.tags?.length}{' · '}<span data-testid="downloader-tags">{t('settings.downloaders.tagsList', { tags: d.tags.join(', ') })}</span>{/if}
@@ -553,7 +553,7 @@
 						<p class="small">{t('settings.downloaders.couldNotConfirm', { app: kindWords[d.kind] })}</p>
 						{#each pendingAttempts(attempts[d.id]) as attempt (attempt.id)}
 							<div class="attempt-row">
-								<p class="small">{t('settings.downloaders.attemptLine', { release: attempt.release_id, slot: attempt.slot_id, ago: ago(attempt.created_at) })}</p>
+								<p class="small">{t('settings.downloaders.sendLine', { release: attempt.release_name || t('settings.downloaders.releaseNumber', { id: attempt.release_id }), ago: ago(attempt.created_at) })}</p>
 								<Button variant="plain" type="button" disabled={abandoning === attempt.id} aria-busy={abandoning === attempt.id} onclick={() => abandonAttempt(d, attempt)}>{t('settings.downloaders.giveUp')}</Button>
 							</div>
 						{/each}
