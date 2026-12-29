@@ -550,7 +550,7 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 			name, p := t.movieName(step.SourceFile, releasename.Parse(filepath.Base(step.SourceFile), releasename.Hints{}))
 			p = withInspectedResolution(p, up.facts[step.SourceFile])
 			size := sizes[i]
-			newName, newFacts = name, up.facts[step.SourceFile]
+			newName = name
 			f := &mediafiles.File{SlotIDs: step.TargetSlotIDs, VersionID: ver.ID, RelativePath: filepath.ToSlash(rel), Size: size, AddedAt: now,
 				Quality:   mediafiles.Quality{Resolution: p.Resolution.Value, Source: p.Source.Value, Codec: p.Codec.Value, HDR: p.HDR.Value},
 				Languages: InspectedLanguages(up.facts[step.SourceFile]), MediaInfo: map[string]any{"step": mediafiles.StepFor(p), "torrent_name": t.ReleaseName, "protocol": t.Protocol}, ReleaseName: &name, Origin: "imported", PlacedBy: r.PlacedBy,
@@ -561,6 +561,8 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 			for k, value := range up.facts[step.SourceFile] {
 				f.MediaInfo[k] = value
 			}
+			keepGrabFlags(ctx, tx, d.ID, f.MediaInfo)
+			newFacts = f.MediaInfo
 			mediafiles.RecordReleaseQuality(f.MediaInfo, name, p)
 			newName, newGroup = mediafiles.RecordedName(name, f.MediaInfo), p.Group.Value
 			if g := p.Group.Value; g != "" {
