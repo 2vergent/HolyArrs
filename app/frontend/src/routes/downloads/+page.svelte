@@ -436,11 +436,14 @@
 		// Removed in HolyArrs, but the Downloader refused: said at once, and HolyArrs asks it again.
 		const notes: string[] = [];
 		const left = (choice.in_client ? choice.in_client === 'remove' : choice.delete_files) ? twinsLeft.length : 0;
-		let kept = 0;
+		let kept = 0, stay = 0;
 		try {
 			// Client items go in one call per qBittorrent; HolyArrs' own each through HolyArrs.
-			const outsideRows = list.filter((r) => r.client_item && !hidesOnly(r));
-			const hide = await hideJobs(list, (id, hashes) => api.post(`/downloaders/${id}/bulk`, { action: 'hide', hashes }));
+			const leave = choice.in_client === 'leave';
+			const toHide = (r: DownloadRow) => !!r.client_item && (leave || hidesOnly(r));
+			const outsideRows = list.filter((r) => r.client_item && !toHide(r));
+			// Jobs left in the Downloader, or ended ones of a read-only Downloader, are hidden here and the Downloader keeps them.
+			const hide = await hideJobs(list, (id, hashes) => api.post(`/downloaders/${id}/bulk`, { action: 'hide', hashes }), leave);
 			bad.push(...hide.errors.map(message));
 			hide.failed.forEach((r) => failed.add(r));
 			for (const [id, rows] of byClient(outsideRows)) {
@@ -464,8 +467,8 @@
 			}
 			for (const r of list.filter((x) => !x.client_item)) {
 				try {
-					const res = await api.post<{ client_note?: string }>(`/downloads/${r.id}/remove`, removeBody(list.length === 1 && !doneInLibrary(r) ? choice : { delete_files: choice.delete_files, turn_down: false, search_again: false, in_client: choice.in_client }));
-					if (res?.client_note) notes.push(`${who(r)}: ${serverWords(res.client_note)}`);
+					const res = await api.post<{ client_note?: string; left?: boolean }>(`/downloads/${r.id}/remove`, removeBody(list.length === 1 && !doneInLibrary(r) ? choice : { delete_files: choice.delete_files, turn_down: false, search_again: false, in_client: choice.in_client }));
+					if (res?.left) stay++; if (res?.client_note) notes.push(`${who(r)}: ${serverWords(res.client_note)}`);
 				} catch (err) {
 					bad.push(`${who(r)}: ${message(err)}`);
 					failed.add(r);
@@ -477,9 +480,11 @@
 			} else {
 				removeOpen = false;
 				const one = list.length === 1 && !list[0].client_item;
-				const searching = one && choice.turn_down && choice.search_again;
-				const hid = list.filter(hidesOnly).length;
-				for (const said of removedWords(list.length - hid, hid - hide.skipped)) toasts.push(said, 'ok', searching ? { body: t('downloads.page.nextRelease') } : {});
+				const searching = one && !doneInLibrary(list[0]) && choice.turn_down && choice.search_again;
+				const leave = choice.in_client === 'leave';
+				const hid = stay + list.filter((r) => r.client_item && (leave || hidesOnly(r))).length - hide.skipped;
+				const removed = list.length - hide.skipped - hid;
+				for (const said of removedWords(removed, hid)) toasts.push(said, 'ok', searching ? { body: t('downloads.page.nextRelease') } : leave && !removed ? { body: t('downloads.hl.leftThere') } : {});
 				if (hide.running) toasts.push(t('downloads.page.removeSkipped', { count: hide.running }), 'info', { body: t('downloads.page.removeLocked', { count: hide.running }) });
 				if (notes.length) toasts.push(t('downloads.rm.clientRefused'), 'fail', { body: notes.join(' · ') });
 				if (kept || left) toasts.push(t('downloads.rm.filesKept'), 'info', { body: tn('downloads.rm.filesKeptBody', left || kept) });
@@ -702,7 +707,7 @@
 				<label class="checkline"><input type="radio" name="in-client" value="leave" bind:group={choice.in_client} /><span><b>{t('downloads.rm.leaveIt')}</b><br /><span class="hint">{t('downloads.rm.leaveItHint', { name: target?.downloader || t('downloads.rm.theDownloader') })}</span></span></label>
 			</fieldset>
 			{/if}
-			{#if targets.some((r) => r.client_item)}
+			{#if targets.some((r) => r.client_item) && choice.in_client !== 'leave'}
 			<label class="checkline">
 				<input type="checkbox" bind:checked={choice.delete_files} data-testid="dl-remove-files" />
 				<span><b>{t('downloads.page.alsoDelete')}</b><br /><span class="hint" data-testid="dl-remove-files-hint">{choice.delete_files ? (shared ? '' : removeFilesWords(targets)) : t('downloads.page.offKeeps', { name: target?.downloader || t('downloads.rm.theDownloader') })}</span></span>

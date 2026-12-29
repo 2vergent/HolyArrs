@@ -57,12 +57,12 @@ export const hidesOnly = (r: { hide_only?: boolean; downloader_gone?: boolean })
 
 type HideRow = { client_item?: boolean; hide_only?: boolean; downloader_gone?: boolean; downloader_id?: number; hash?: string };
 
-/** Hides the ended jobs of read-only Downloaders among rows, 1000 to a call. skipped counts jobs the server left alone (gone from the Downloader, or running again), running those that run again. */
-export async function hideJobs<T extends HideRow>(rows: T[], send: (downloader: number, hashes: string[]) => Promise<{ count?: number; running?: number } | undefined>): Promise<{ skipped: number; running: number; failed: T[]; errors: unknown[] }> {
+/** Hides the ended jobs of read-only Downloaders among rows (all client jobs when leave: they stay in their Downloader), 1000 to a call. skipped counts jobs the server left alone (gone from the Downloader, or running again), running those that run again. */
+export async function hideJobs<T extends HideRow>(rows: T[], send: (downloader: number, hashes: string[]) => Promise<{ count?: number; running?: number } | undefined>, leave = false): Promise<{ skipped: number; running: number; failed: T[]; errors: unknown[] }> {
 	const out = { skipped: 0, running: 0, failed: [] as T[], errors: [] as unknown[] };
 	const by = new Map<number, T[]>();
 	for (const r of rows) {
-		if (!r.client_item || !hidesOnly(r) || !r.downloader_id || !r.hash) continue;
+		if (!r.client_item || !(leave || hidesOnly(r)) || !r.downloader_id || !r.hash) continue;
 		const mine = by.get(r.downloader_id);
 		if (mine) mine.push(r);
 		else by.set(r.downloader_id, [r]);
