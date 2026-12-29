@@ -3135,5 +3135,10 @@
 	"server.migrate.the-same-as-a-source-that-2": "the same as {name}, a Source that is here; the old app's seeding goal is not brought over",
 	"server.library.deleted-files-of": "Deleted {held} files of {name}",
 	"server.migrate.only-the-owner-can-make-admins": "only the owner can make admins",
-	"server.migrate.you-don-t-have-this-permission": "you don't have this permission yourself, so it is not given"
+	"server.migrate.you-don-t-have-this-permission": "you don't have this permission yourself, so it is not given",
+	"server.downloads.send-abandoned-inspect-the-downloader-before": "send abandoned; inspect the Downloader before choosing another Release",
+	"server.sources.automatic-downloads-are-off": "automatic downloads are off",
+	"server.sources.no-torrent-downloader-is-set-up": "no torrent Downloader is set up",
+	"server.sources.no-usenet-downloader-is-set-up": "no Usenet Downloader is set up",
+	"server.sources.the-search-stopped-before-it-finished": "the search stopped before it finished"
 }

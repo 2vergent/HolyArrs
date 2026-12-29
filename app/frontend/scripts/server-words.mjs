@@ -121,6 +121,9 @@ const handLines = { 'Because you have {name}': 'suggest',
 		'not in an album folder; left alone'].map((l) => [l, 'library'])),
 	// downloads grab_turned_down.go: a Slot's reason kept in a const.
 	'the Release was turned down before it was sent': 'downloads',
+	// downloads attempts.go, sources search.go and no_downloader.go: why a title waits in Review, a Slot's reason too.
+	'send abandoned; inspect the Downloader before choosing another Release': 'downloads', 'the search stopped before it finished': 'sources',
+	'automatic downloads are off': 'sources', 'no Usenet Downloader is set up': 'sources', 'no torrent Downloader is set up': 'sources',
 	// library versions.go: sent as err.Error(), so the scan cannot see them.
 	'this Version still has files; remove them first': 'library', "this Version's file is on disk again; rescan the title first": 'library', 'the Library folder of this Version cannot be read or is empty; check that its drive is connected': 'library',
 	// library library.go: errAdoptMoved, kept in a var.
