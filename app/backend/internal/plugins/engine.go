@@ -198,10 +198,14 @@ type Plugin struct {
 	BlockedRecent   []BlockedHit `json:"blocked_recent,omitempty"`
 	// ScopeGroups are the listed version's API scopes as install lines.
 	ScopeGroups []ScopeGroup `json:"scope_groups,omitempty"`
-	// Resources are the installed version's asked caps; OwnerLimits the
-	// owner's own.
+	// Resources are the caps the shown version asks for: the installed one's,
+	// or the listed one's before a first install, which approves them.
+	// OwnerLimits are the owner's own.
 	Resources   *Resources `json:"resources,omitempty"`
 	OwnerLimits *Resources `json:"owner_limits,omitempty"`
+	// DefaultLimits are what an installed one gets for each limit the owner
+	// leaves empty: what it asks for, lowered to what the server has.
+	DefaultLimits *Resources `json:"default_limits,omitempty"`
 	// Dev is a plugin in the developer folder (installed from it, or
 	// ready to be); DevError says why its files can't be read.
 	Dev      bool   `json:"dev,omitempty"`
@@ -215,11 +219,11 @@ type Plugin struct {
 	ThemeWarnings []string `json:"theme_warnings,omitempty"` // skipped theme files and why (themes.go)
 }
 
-// show copies a manifest's display fields and access onto the row.
+// show copies a manifest's display fields, access and asked caps onto the row.
 func (p *Plugin) show(m *Manifest) {
 	p.Name, p.Author, p.Description, p.Icon, p.IconURL, p.Details = m.Name, m.Author, m.Description, m.Icon, m.IconURL, m.Details
 	a := m.Access
-	p.Access, p.DownloadTypes = &a, m.DownloadTypes
+	p.Access, p.DownloadTypes, p.Resources = &a, m.DownloadTypes, m.Resources
 }
 
 // Overview is the answer of the plugin list route.
