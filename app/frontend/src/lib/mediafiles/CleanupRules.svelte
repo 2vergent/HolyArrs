@@ -99,6 +99,7 @@
 	}
 
 	async function showPreview(r: CleanupRule | null) {
+		const n = ++previews;
 		preview = null;
 		previewOf = r?.name ?? draft.name;
 		previewOpen = true;
@@ -108,7 +109,11 @@
 		try {
 			const found = r ? await api.get<CleanupPreview>(`/library/cleanup-rules/${r.id}/preview`) : await api.post<CleanupPreview>('/library/cleanup-rules/preview', ruleBody(draft));
 			if (sent.shown()) preview = found;
-			if (r) await load();
+			if (r) {
+				// A preview is a read that changes the rule, so the list read just before it is out of date.
+				api.forget();
+				await load();
+			}
 		} catch (e) {
 			if (sent.shown()) previewOpen = false;
 			toasts.push(t('mediafiles.cleanup.previewFailed'), 'fail', { body: message(e) });
