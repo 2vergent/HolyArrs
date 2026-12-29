@@ -40,12 +40,18 @@ The table shows the sites at the time of writing. **Add an Indexer** and **Add-o
 | TorrentLeech | Movies, shows, music | Your browser cookie | Yes |
 | ImmortalSeed (experimental) | Movies, shows, music | Your browser cookie | Yes |
 | HD-Space (experimental) | Movies, shows, music | Your browser cookie, and your **Browser user agent** if the site showed a bot check | Yes |
+| SportsCult (experimental) | Sports events and documentaries | Your browser cookie | Yes |
+| GreatPosterWall (experimental) | Movies | Your browser cookie | Yes |
+| Redacted (experimental) | Music | Your API key | Yes |
+| Orpheus (experimental) | Music | Your API key | Yes |
+| DrunkenSlug (experimental) | Usenet | Your API key | Yes |
 | NZBgeek (experimental) | Usenet | Your API key | Yes |
 | NZBFinder (experimental) | Usenet | Your API key | Yes |
 | NinjaCentral (experimental) | Usenet | Your API key | Yes |
 | NzbPlanet (experimental) | Usenet | Your API key | Yes |
 | Nzb.life (experimental) | Usenet | Your API key | Yes |
 | SpeedApp (experimental) | Torrents | Your API key | Yes |
+| SceneTime (experimental) | Torrents | Your Torznab key | Yes |
 | Lat-Team (experimental) | Torrents | Your API token | Yes |
 | Torrenteros (experimental) | Torrents | Your API token | Yes |
 | UNIT3D | Movies and shows | The tracker's address and your API token | Yes |
