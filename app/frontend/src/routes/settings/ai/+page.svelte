@@ -231,7 +231,7 @@
 					{#each aiKeys as k (k.id)}
 						<li>
 							<div class="grow">
-								<div class="name">{k.label} <span class="mono xs muted">{k.hint}</span>{#if k.owner} <span class="xs muted">· {t('arrapi.keys.of', { owner: k.owner })}</span>{/if}</div>
+								<div class="name">{k.label} <span class="mono xs muted">{k.hint}</span>{#if k.owner}{' '}<span class="xs muted">· {t('arrapi.keys.of', { owner: k.owner })}</span>{/if}</div>
 								<div class="xs muted" data-testid="ai-key-groups">{t('settings.ai.canDo', { list: groupShort(k) || t('settings.ai.groupNone') })}</div>
 								<div class="xs muted">{t('settings.ai.made', { date: date(k.created_at) })} · {k.last_used_at ? t('settings.ai.lastUsed', { ago: ago(k.last_used_at) }) : t('settings.ai.neverUsed')}</div>
 							</div>
@@ -283,7 +283,7 @@
 		{#if revoking}
 			<p>
 				<span class="mono">{revoking.hint}</span>
-				{#if revoking.owner} · {t('arrapi.keys.of', { owner: revoking.owner })}{/if}
+				{#if revoking.owner}{' · '}{t('arrapi.keys.of', { owner: revoking.owner })}{/if}
 			</p>
 		{/if}
 		<p class="hint">{t('settings.ai.revokeDesc')}</p>
