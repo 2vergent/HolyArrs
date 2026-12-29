@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: ognuno può avere le proprie chiavi API.** Le Regole di qualità possono dare un punteggio al freeleech e ad altri flag degli indexer, le schede dei dettagli di Transmission funzionano di nuovo e i film francesi mantengono i titoli francesi. [Novità](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: le serie non vengono più confuse con altre serie.** Un numero ID copiato non prende più in prestito il nome di un'altra serie, i pacchetti stagione come E01-E16 contano ogni episodio e un download in attesa dice perché. [Novità](https://holyarrs.com/whats-new/)
 
 > Ogni locandina, trailer e voto del tuo HolyArrs arriva da un server che gestisco e pago di tasca mia, così resta gratis per tutti. Se HolyArrs ha reso la tua serata film un po' più bella, una sponsorizzazione tiene le luci accese per tutti noi 💛
 >

@@ -4,6 +4,51 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.4.24] - 2026-12-29
+### Added
+- Plugins: a plugin can offer its own page in an episode's menu. ([#3064](https://github.com/HolyArrs/HolyArrs/pull/3064), [#2516](https://github.com/HolyArrs/HolyArrs/issues/2516)) [@mandopatriot]
+### Changed
+- Downloads: a download waiting in Review says why on its row. ([#3325](https://github.com/HolyArrs/HolyArrs/pull/3325), [#3531](https://github.com/HolyArrs/HolyArrs/pull/3531), [#2971](https://github.com/HolyArrs/HolyArrs/issues/2971)) [@baptiste-gislot]
+### Fixed
+- Shows: a copied TMDB number no longer gives a show another show's name, trailers or age rating. ([#3449](https://github.com/HolyArrs/HolyArrs/pull/3449), [#3529](https://github.com/HolyArrs/HolyArrs/pull/3529), [#3399](https://github.com/HolyArrs/HolyArrs/issues/3399)) [@zeezey]
+- Explore: a copied TMDB number no longer shows or follows another show. ([#3484](https://github.com/HolyArrs/HolyArrs/pull/3484), [#3552](https://github.com/HolyArrs/HolyArrs/pull/3552), [#3483](https://github.com/HolyArrs/HolyArrs/issues/3483)) [@zeezey]
+- Subtitles: a copied TMDB number no longer fetches another show's subtitles. ([#3469](https://github.com/HolyArrs/HolyArrs/pull/3469), [#3468](https://github.com/HolyArrs/HolyArrs/issues/3468)) [@zeezey]
+- Indexers: a season pack named like E01-E16 counts all its episodes, not only episode 1. ([#3498](https://github.com/HolyArrs/HolyArrs/pull/3498), [#3485](https://github.com/HolyArrs/HolyArrs/issues/3485)) [@jcharette]
+- Downloads: the "Why" box names the real reason, and a download a plugin holds can be imported anyway. ([#3295](https://github.com/HolyArrs/HolyArrs/pull/3295), [#3538](https://github.com/HolyArrs/HolyArrs/pull/3538), [#3288](https://github.com/HolyArrs/HolyArrs/issues/3288)) [@zeezey]
+- Downloads: finds a torrent Decypharr finished in a renamed folder. ([#3464](https://github.com/HolyArrs/HolyArrs/pull/3464), [#3533](https://github.com/HolyArrs/HolyArrs/pull/3533), [#3457](https://github.com/HolyArrs/HolyArrs/issues/3457)) [@NickWalters]
+- Music: finds releases named with brackets, live albums and albums named by a number. ([#3472](https://github.com/HolyArrs/HolyArrs/pull/3472), [#3528](https://github.com/HolyArrs/HolyArrs/pull/3528), [#3458](https://github.com/HolyArrs/HolyArrs/issues/3458)) [@zeezey] [@brubakerjm]
+- Import: episodes named only "Episode N" are matched when their date is a day off. ([#3476](https://github.com/HolyArrs/HolyArrs/pull/3476), [#3537](https://github.com/HolyArrs/HolyArrs/pull/3537), [#3426](https://github.com/HolyArrs/HolyArrs/issues/3426)) [@jasonkim] [@zeezey]
+- Import: a movie split in parts waits for you in Review. ([#3475](https://github.com/HolyArrs/HolyArrs/pull/3475), [#3530](https://github.com/HolyArrs/HolyArrs/pull/3530), [#3398](https://github.com/HolyArrs/HolyArrs/issues/3398)) [@zeezey]
+- Library: rename and delete take a sound file beside a video along. ([#3448](https://github.com/HolyArrs/HolyArrs/pull/3448), [#3486](https://github.com/HolyArrs/HolyArrs/pull/3486), [#3336](https://github.com/HolyArrs/HolyArrs/issues/3336)) [@zeezey]
+- Library: a rescan stores the new size of music files changed outside HolyArrs, and clean-up keeps a held copy. ([#3408](https://github.com/HolyArrs/HolyArrs/pull/3408), [#3532](https://github.com/HolyArrs/HolyArrs/pull/3532), [#3401](https://github.com/HolyArrs/HolyArrs/issues/3401)) [@cinamo]
+- Library: Video codecs no longer jumps back or loads twice when you page or filter. ([#3266](https://github.com/HolyArrs/HolyArrs/pull/3266), [#2962](https://github.com/HolyArrs/HolyArrs/issues/2962)) [@zeezey]
+- Settings: a slow save only touches the window it came from. ([#3462](https://github.com/HolyArrs/HolyArrs/pull/3462), [#3527](https://github.com/HolyArrs/HolyArrs/pull/3527), [#3397](https://github.com/HolyArrs/HolyArrs/issues/3397)) [@zeezey]
+- Settings: help text sits under its own controls on a phone. ([#3271](https://github.com/HolyArrs/HolyArrs/pull/3271), [#3536](https://github.com/HolyArrs/HolyArrs/pull/3536), [#2961](https://github.com/HolyArrs/HolyArrs/issues/2961)) [@zeezey]
+- Updates: waiting for the master key file no longer sends a new version back. ([#3465](https://github.com/HolyArrs/HolyArrs/pull/3465), [#3534](https://github.com/HolyArrs/HolyArrs/pull/3534), [#3400](https://github.com/HolyArrs/HolyArrs/issues/3400)) [@zeezey]
+- Requests: shutting down no longer hangs when a followed show arrives at that moment. ([#3555](https://github.com/HolyArrs/HolyArrs/pull/3555))
+
+## [1.4.23] - 2026-12-29
+### Changed
+- AI apps: the calendar includes the last day asked for, uses your server's time zone, and no longer stops at 25 dates. ([#3251](https://github.com/HolyArrs/HolyArrs/pull/3251), [#3454](https://github.com/HolyArrs/HolyArrs/pull/3454), [#3211](https://github.com/HolyArrs/HolyArrs/issues/3211)) [@SparshKesari] [@zeezey]
+### Fixed
+- Music: an artist you add, or add again, uses the folder it already has, and never one tagged for another artist. ([#3429](https://github.com/HolyArrs/HolyArrs/pull/3429), [#3362](https://github.com/HolyArrs/HolyArrs/issues/3362)) [@zeezey]
+- Import: titles no longer come in without files while the Library folder's share is not mounted. ([#3460](https://github.com/HolyArrs/HolyArrs/pull/3460), [#3459](https://github.com/HolyArrs/HolyArrs/issues/3459))
+- Import from old apps: an import cut off by a restart now finishes in hands-off mode, and stops holding back searches. ([#3389](https://github.com/HolyArrs/HolyArrs/pull/3389), [#3265](https://github.com/HolyArrs/HolyArrs/issues/3265)) [@zeezey]
+- Indexers: one odd name in a feed no longer hides all its other releases. A web page sent in place of a feed counts as a failed answer. ([#3451](https://github.com/HolyArrs/HolyArrs/pull/3451), [#3312](https://github.com/HolyArrs/HolyArrs/issues/3312)) [@thomasdelaet]
+- Requests: a tab shows every request it counts. With a filter on, Clear removes only those. ([#3405](https://github.com/HolyArrs/HolyArrs/pull/3405), [#3390](https://github.com/HolyArrs/HolyArrs/issues/3390)) [chesh]
+- Subtitles: Clean works on a subtitle from another app that ends in .SRT. ([#3276](https://github.com/HolyArrs/HolyArrs/pull/3276), [#3275](https://github.com/HolyArrs/HolyArrs/issues/3275)) [@mandopatriot]
+- Subtitles: Clean keeps Polish, Russian, Greek and other letters in older subtitles. ([#3453](https://github.com/HolyArrs/HolyArrs/pull/3453))
+- Clean-up rules: a rule previewed right after saving can be turned on without a reload. ([#3246](https://github.com/HolyArrs/HolyArrs/pull/3246), [#3245](https://github.com/HolyArrs/HolyArrs/issues/3245)) [@cademsmith]
+- Clean-up rules: a preview counts only for the rule it looked at. ([#3455](https://github.com/HolyArrs/HolyArrs/pull/3455))
+- Home: each slide in the picture carousel shows its own badge. ([#3221](https://github.com/HolyArrs/HolyArrs/pull/3221), [#3219](https://github.com/HolyArrs/HolyArrs/issues/3219)) [@drn]
+- Custom CSS keeps working after you move between pages. ([#3374](https://github.com/HolyArrs/HolyArrs/pull/3374), [#3320](https://github.com/HolyArrs/HolyArrs/issues/3320)) [@zeezey] [@baptiste-gislot]
+- Media servers: importing a secrets file keeps the Address for browsers. ([#3218](https://github.com/HolyArrs/HolyArrs/pull/3218), [#2960](https://github.com/HolyArrs/HolyArrs/issues/2960)) [@baptiste-gislot]
+- Alerts: importing a secrets file keeps the email Alert's staff addresses. ([#3450](https://github.com/HolyArrs/HolyArrs/pull/3450))
+### Plugins
+- A plugin can run your Transmission Downloader, behind a switch that is off for now. ([#2371](https://github.com/HolyArrs/HolyArrs/pull/2371)) [@baptiste-gislot]
+- A site that is only down no longer looks like a refused sign-in, and a job given up on no longer runs later. ([#2371](https://github.com/HolyArrs/HolyArrs/pull/2371)) [@baptiste-gislot]
+- A plugin asking for a title's files no longer hangs while a network share is away. ([#3404](https://github.com/HolyArrs/HolyArrs/pull/3404), [#3372](https://github.com/HolyArrs/HolyArrs/issues/3372)) [@ArChAnG3LsFuRy]
+
 ## [1.4.22] - 2026-12-29
 
 ### Added

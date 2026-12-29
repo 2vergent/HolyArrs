@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsor"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: êdî her kes dikare kilîtên xwe yên API hebin.** Qaydeyên kalîteyê dikarin puanê bidin freeleech û nîşanên din ên îndekserê, tabên hûrguliyan ên Transmission dîsa dixebitin, û fîlmên fransî sernavên xwe yên fransî diparêzin. [Binêre ka çi nû ye](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: rêzefîlm êdî bi rêzefîlmên din re tevlihev nabin.** Hejmara ID ya kopîkirî êdî navê rêzefîlmeke din deyn nake, pakêtên demsalê yên wek E01-E16 her beşî dihejmêrin, û daxistina li bendê dibêje çima. [Binêre ka çi nû ye](https://holyarrs.com/whats-new/)
 
 > Hemû afîş, fragman û nirxandinên ku tu di HolyArrs de dibînî ji serverekê tên ku ez bi xwe dixebitînim û pereyê wê didim, da ku ew ji bo her kesî belaş bimîne. Heke HolyArrs şeva te ya fîlman hinekî xweştir kiribe, sponsoriya te alîkarî dike ku çira ji bo me hemûyan vêketî bimîne 💛
 >

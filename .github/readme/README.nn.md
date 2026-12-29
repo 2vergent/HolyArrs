@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsorar"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: alle kan ha sine eigne API-nøklar.** Kvalitetsreglar kan gje poeng for freeleech og andre indekserarflagg, detaljfanene for Transmission verkar igjen, og franske filmar held på dei franske titlane sine. [Sjå kva som er nytt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: seriar blir ikkje lenger blanda saman med andre seriar.** Eit kopiert ID-nummer låner ikkje lenger namnet til ein annan serie, sesongpakkar som E01-E16 tel med alle episodane, og ei ventande nedlasting seier kvifor. [Sjå kva som er nytt](https://holyarrs.com/whats-new/)
 
 > Alle plakatane, trailerane og vurderingane du ser i HolyArrs, kjem frå ein tenar eg driv og betaler for sjølv, så det blir verande gratis for alle. Har HolyArrs gjort filmkvelden litt betre, bli gjerne sponsor og hjelp til med å halde hjula i gang for oss alle 💛
 >

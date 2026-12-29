@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsoren"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: elo kann jiddereen seng eegen API-Schlësselen hunn.** Qualitéitsreegele kënne Freeleech an aner Indexer-Markéierunge bewäerten, d'Detail-Tabe vun Transmission funktionéieren nees, a franséisch Filmer behalen hir franséisch Titelen. [Kuck, wat nei ass](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: Serië ginn net méi mat anere Serië verwiesselt.** Eng kopéiert ID-Nummer iwwerhëlt net méi den Numm vun enger anerer Serie, Staffelpäck wéi E01-E16 zielen all Episod, an en Download, dee waart, seet firwat. [Kuck, wat nei ass](https://holyarrs.com/whats-new/)
 
 > All Poster, all Trailer an all Bewäertung an dengem HolyArrs kënnt vun engem Server, deen ech selwer bedreiwen a bezuelen, fir datt alles fir jidderee gratis bleift. Wann HolyArrs däi Filmowend e bësse besser gemaach huet, da suergt e Sponsor dofir, datt d'Luucht fir eis all net ausgeet 💛
 >
