@@ -241,11 +241,11 @@ func TestWhyLeavesTheRulesNameOut(t *testing.T) {
 	plain := "file is 1440p (2560x1440), the Release name said 2160p"
 	for _, name := range []string{"4K", "Import 4K", "import 4K", "copy in place"} {
 		line := plain + `; as 1080p web it is not allowed by the Pick rules "` + name + `"`
-		if got := why(line); got != "ran_out" {
+		if got := why(line); got != "other" {
 			t.Errorf("%q: %s", line, got)
 		}
 	}
-	if got := why(plain); got != "ran_out" {
+	if got := why(plain); got != "other" {
 		t.Errorf("%q: %s", plain, got)
 	}
 	if got := why("file is 1080p web, lower than the copy in place (4K web (2160p))"); got != "conflict" {
