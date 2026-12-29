@@ -318,6 +318,9 @@ func (m *Manager) RemoveSaid(ctx context.Context, downloadID int64, c RemoveChoi
 			}
 			moved = append(moved, sid)
 		}
+		if !c.TurnDown && next.ReleaseID != nil && (!finishedState(cur) || len(rest) > 0) {
+			return pickAgainTx(tx, *next.ReleaseID, by)
+		}
 		return nil
 	})
 	if err != nil {
