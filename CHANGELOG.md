@@ -8,7 +8,7 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 
 ### Added
 - Everyone can make, see and revoke their own API keys in My account. A key never does more than its person may, and the owner can revoke them all. ([#311](https://github.com/HolyArrs/HolyArrs/issues/311) [#2474](https://github.com/HolyArrs/HolyArrs/pull/2474) [#3431](https://github.com/HolyArrs/HolyArrs/pull/3431)) [@maaximal]
-- Quality Rules can score indexer flags like freeleech and internal, and TRaSH Guides sync takes formats that test language, release type, year or edition. Files moved over from Sonarr or Radarr keep their flags. ([#457](https://github.com/HolyArrs/HolyArrs/issues/457) [#2806](https://github.com/HolyArrs/HolyArrs/pull/2806) [#3436](https://github.com/HolyArrs/HolyArrs/pull/3436)) [@IonBazan] [@zeezey] [Harybo]
+- Quality Rules can score indexer flags like freeleech and internal, and TRaSH Guides sync takes formats that test language, release type, year or edition. Files moved over from Sonarr or Radarr keep their flags. ([#457](https://github.com/HolyArrs/HolyArrs/issues/457) [#2806](https://github.com/HolyArrs/HolyArrs/pull/2806) [#3436](https://github.com/HolyArrs/HolyArrs/pull/3436)) [@IonBazan] [@zeezey] [@Harybo]
 
 ### Changed
 - On a phone, the Library's top row has Movies, TV shows and Music buttons. The view choices and Columns moved into the ⋯ menu. ([#3182](https://github.com/HolyArrs/HolyArrs/issues/3182)) [PCSD]
