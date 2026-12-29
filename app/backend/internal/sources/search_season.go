@@ -448,6 +448,30 @@ func (s *Searcher) HandleSeason(ctx context.Context, r *jobs.Run) error {
 			}
 		}
 	}
+	// Still nothing to take, or no pack in a person's list: the last try, by
+	// words. Some Sources find no season pack by its season number.
+	if words == "" && got.answered > 0 {
+		sq.try = &lastTryRun{lastTries: &s.lastTries, slotID: targets[0], now: now, list: show,
+			all: hand || show || slices.ContainsFunc(looking, func(e *epSlot) bool { return needsAnother(e.sl.State) })}
+		done := func() bool {
+			if show {
+				return slices.ContainsFunc(vs, func(v mediafiles.Verdict) bool { return v.Passed && len(v.SlotIDs) > 1 })
+			}
+			return !onlyWaiting(picks, vs) || s.autoOff(ctx) && anyPassed(vs)
+		}
+		ask := func(x Query) ([]found, error) {
+			more, _, _, _, _, err := s.askAll(ctx, r, x, hand, true, ti, ver.ID, set.pr.Body.Tags)
+			return more, err
+		}
+		take := func(more []found) error {
+			s.realSeeders(ctx, more, judged)
+			all = dedupe(append(all, more...))
+			return weigh()
+		}
+		if err := lastTry(lastTryQueries(ctx, ti, sq, nil), show, done, ask, take); err != nil {
+			return err
+		}
+	}
 	answered, note := got.answered, got.note
 	if reason, data, ok, failed := noAnswer(got.failures, answered, got.skipped); ok && len(picks) == 0 {
 		rest(reason)
