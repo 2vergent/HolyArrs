@@ -92,7 +92,7 @@ func (h *Handlers) LibraryJoin(ctx context.Context, it metadata.DiscoverItem, me
 		v.Genres = []string{}
 	}
 	db := h.Store.Read()
-	err := db.QueryRowContext(ctx, "SELECT id FROM titles WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ?",
+	err := db.QueryRowContext(ctx, "SELECT id FROM titles WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ? AND "+mediafiles.TrustedTMDBSQL,
 		it.Kind, it.TMDBID).Scan(&v.TitleID)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return v, false, err
@@ -223,7 +223,7 @@ func (h *Handlers) discoverRow(w http.ResponseWriter, r *http.Request) {
 			webserver.Fail(w, http.StatusNotFound, "no such Title")
 			return
 		}
-		ref = t.SourceIDs["tmdb"]
+		ref = t.TrustedTMDB()
 		kinds = h.KindsOn(t.Kind)
 		if (t.Kind != "movie" && t.Kind != "show") || (kind != "" && kind != t.Kind) || ref == "" {
 			kinds = nil
