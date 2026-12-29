@@ -14,6 +14,7 @@ export { grouped } from './title-defaults.ts';
 export { lookFail } from './import-view.ts';
 export { leftInDownloader, needsFolder, standInFolder } from './hands-off.ts';
 export { saveHref } from './save-to-device.ts';
+export { saveClick } from './save-click.ts';
 export { airDateChoices } from './organise.ts';
 export { albumFolderLine } from './organise.ts';
 export { artName } from './title-page.ts';
