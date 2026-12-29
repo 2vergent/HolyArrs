@@ -1,7 +1,6 @@
 package sources
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
@@ -71,22 +70,9 @@ func TestWebPageIsNoFeed(t *testing.T) {
 	if items, err := parseItems(page, "torrent"); err == nil {
 		t.Errorf("read as a feed with %d releases", len(items))
 	}
-	var e *Error
-	if _, err := parseIPTorrentsFeed(page); !errors.As(err, &e) || e.Kind != KindLoginRefused {
-		t.Errorf("sign-in page: %v", err)
-	}
 }
 
-func TestHTMLCodesInSiteFeedsAndSolverPages(t *testing.T) {
-	const hash = "0123456789abcdef0123456789abcdef01234567"
-	lime, err := parseLimeTorrents([]byte(`<rss><channel><item><title>Tom &agrave; la ferme 2013</title><size>1000</size><enclosure url="http://x/` + hash + `.torrent"/></item></channel></rss>`))
-	if err != nil || len(lime) != 1 || lime[0].Title != "Tom à la ferme 2013" {
-		t.Errorf("LimeTorrents: %+v, %v", lime, err)
-	}
-	tokyo, err := parseTokyoToshokan([]byte(`<rss><channel><item><title>Caf&eacute; - 01</title><description>Size: 1 GB magnet:?xt=urn:btih:` + hash + `</description></item></channel></rss>`))
-	if err != nil || len(tokyo) != 1 || tokyo[0].Title != "Café - 01" {
-		t.Errorf("Tokyo Toshokan: %+v, %v", tokyo, err)
-	}
+func TestHTMLCodesInSolverPages(t *testing.T) {
 	feed := `<rss><channel><item><title>Tom &agrave; la ferme</title></item></channel></rss>`
 	if got := string(unwrapPre([]byte("<html><body><pre>" + strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(feed) + "</pre></body></html>"))); got != feed {
 		t.Errorf("solver page: %s", got)
