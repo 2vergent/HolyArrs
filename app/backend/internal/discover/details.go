@@ -92,6 +92,18 @@ func (h *Handlers) LibraryJoin(ctx context.Context, it metadata.DiscoverItem, me
 		v.Genres = []string{}
 	}
 	db := h.Store.Read()
+	if id, ok := metadata.LibraryCard(it.TMDBID); ok {
+		// Built from the Library: when its title is gone, so is the card.
+		err := db.QueryRowContext(ctx, "SELECT id FROM titles WHERE kind = ? AND state != 'removed' AND id = ?", it.Kind, id).Scan(&v.TitleID)
+		if errors.Is(err, sql.ErrNoRows) {
+			return v, true, nil
+		}
+		if err == nil {
+			v.InLibrary = true
+			v.Fresh, err = h.CardFresh(ctx, it, id)
+		}
+		return v, false, err
+	}
 	err := db.QueryRowContext(ctx, "SELECT id FROM titles WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ? AND "+mediafiles.TrustedTMDBSQL,
 		it.Kind, it.TMDBID).Scan(&v.TitleID)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -105,7 +117,7 @@ func (h *Handlers) LibraryJoin(ctx context.Context, it metadata.DiscoverItem, me
 		return v, false, err
 	}
 	var never int
-	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM never_add WHERE kind = ? AND json_extract(source_ids, '$.tmdb') = ?",
+	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM never_add WHERE kind = ? AND json_extract(source_ids, '$.tmdb') = ? AND NOT "+mediafiles.CopiedTMDB(""),
 		it.Kind, it.TMDBID).Scan(&never); err != nil {
 		return v, false, err
 	}
@@ -124,7 +136,7 @@ func (h *Handlers) DropNeverAdd(ctx context.Context, items []metadata.DiscoverIt
 	if err != nil {
 		return nil, err
 	}
-	rows, err := h.Store.Read().QueryContext(ctx, "SELECT kind, json_extract(source_ids, '$.tmdb') FROM never_add WHERE kind IN ('movie', 'show') AND json_extract(source_ids, '$.tmdb') IS NOT NULL")
+	rows, err := h.Store.Read().QueryContext(ctx, "SELECT kind, json_extract(source_ids, '$.tmdb') FROM never_add WHERE kind IN ('movie', 'show') AND json_extract(source_ids, '$.tmdb') IS NOT NULL AND NOT "+mediafiles.CopiedTMDB(""))
 	if err != nil {
 		return nil, err
 	}
