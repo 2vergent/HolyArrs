@@ -737,10 +737,7 @@
 		margin-bottom: 0;
 	}
 	.follow-all { margin-inline-end: auto; }
-	.bar {
-		width: 100%;
-		margin-top: var(--s-4);
-	}
+	.bar { width: 100%; margin-top: var(--s-4); }
 	.status.pinned { position: sticky; bottom: 16px; z-index: 20; margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface-1); box-shadow: var(--shadow-card), 0 8px 28px color-mix(in srgb, var(--shade, #000) 18%, transparent); } .status.pinned .bar { margin-top: 0; } .status.pinned p:last-child { margin-bottom: 0; }
 	@media (max-width: 767px) { .status.pinned { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 8px); } }
 	/* The toolbar and the folders sit a step under the intro, as on the Library page. */
