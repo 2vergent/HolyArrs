@@ -41,10 +41,11 @@ type Error struct {
 	// mainApp names Prowlarr or Jackett when its own main page answered an
 	// address with no site in it.
 	mainApp string
-	// reason is the Source's own words for a slow-down answer, and waitSaid
+	// reason is the Source's own words for a slow-down or a refusal, and waitSaid
 	// whether it named the wait (Retry-After); the test line shows both.
 	reason   string
 	waitSaid bool
+	page     bool // a web page was the answer
 }
 
 // Error describes the failure without the URL.
@@ -325,7 +326,7 @@ func (c *Client) sendOnce(ctx context.Context, method, raw string, payload []byt
 	}
 	out, err := c.judge(req, resp, body)
 	app := ""
-	if !siteFeedPath(req.URL.Path) {
+	if !siteFeedPath(req.URL.Path) && !strings.Contains(req.URL.Path, avistazAPI) {
 		app = map[string]string{"prowlarr": "Prowlarr", "jackett": "Jackett"}[doctor.Who(resp.Header, body)]
 	}
 	if app == "" {
@@ -360,13 +361,13 @@ func (c *Client) judge(req *http.Request, resp *http.Response, body []byte) ([]b
 	case (resp.StatusCode == 401 || resp.StatusCode == 403 || resp.StatusCode == 404) && doctor.Other(resp.Header, body, "prowlarr", "jackett", "nzbhydra") != nil:
 		return nil, &Error{Kind: KindBroken, Msg: resp.Status, cause: doctor.Mark(doctor.WrongApp, nil)}
 	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-		return nil, &Error{Kind: KindLoginRefused, Msg: resp.Status}
+		return nil, &Error{Kind: KindLoginRefused, Msg: resp.Status, reason: jsonReason(body)}
 	case resp.StatusCode >= 500:
 		return nil, &Error{Kind: KindDown, Msg: resp.Status}
 	case resp.StatusCode == http.StatusBadRequest && doctor.Answer(resp.StatusCode, body) != nil:
 		return nil, &Error{Kind: KindDown, Msg: resp.Status, cause: doctor.Answer(resp.StatusCode, body)}
 	case resp.StatusCode != http.StatusOK:
-		return nil, &Error{Kind: KindBroken, Msg: resp.Status}
+		return nil, &Error{Kind: KindBroken, Msg: resp.Status, reason: jsonReason(body), page: strings.Contains(strings.ToLower(string(body[:min(len(body), 4096)])), "<html")}
 	}
 	if err := feedError(body); err != nil {
 		var se *Error

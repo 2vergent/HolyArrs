@@ -172,10 +172,19 @@ func (c *Client) passwordSearch(ctx context.Context, card *cards.Card, base stri
 	if cookie, err = c.signIn(ctx, card, base, cookie); err != nil {
 		return nil, err
 	}
+	if card.Uses == siteAvistaz {
+		// Its sign-in is a call to the same API, so the site's gap counts here too.
+		if err := c.wait(ctx); err != nil {
+			return nil, err
+		}
+	}
 	items, err := c.sessionAsk(ctx, card, base, q, cookie)
 	switch {
 	case loginRefused(err):
 		l.stop(ctx)
+		if why := c.siteWords(withoutSession(siteReason(err), cookie)); why != "" {
+			return nil, &Error{Kind: KindLoginRefused, Msg: card.Name + " refused the sign-in: " + why}
+		}
 		return nil, &Error{Kind: KindLoginRefused, Msg: card.Name + " signed HolyArrs in but still asks to sign in"}
 	case err == nil:
 		state.mark(false)
@@ -215,6 +224,14 @@ func (c *Client) signIn(ctx context.Context, card *cards.Card, base, old string)
 			l.stop(ctx)
 			return "", again
 		}
+	}
+	if card.Uses == siteAvistaz {
+		if old != "" {
+			if err := c.wait(ctx); err != nil {
+				return "", err
+			}
+		}
+		return c.avistazSignIn(ctx, card, base)
 	}
 	ask, err := c.openSignIn(ctx, card, base)
 	if err != nil {
