@@ -92,12 +92,28 @@ The file name comes first:
 
 When the name is not enough, HolyArrs reads the file's tags, see [Reading a track's own tags](naming-reference.md#reading-a-tracks-own-tags). When the number points to one track and the title to another, the file is left alone. HolyArrs never guesses.
 
+There is one exception, and it needs an exact match. A folder may hold a song in the middle that the chosen pressing does not have, so every later number is too high:
+
+| File | Track |
+|---|---|
+| `03 - Hidden Tune.flac` | none: the pressing has no such song, and the next file has the title of track 3 |
+| `04 - Night Train.flac` | track 3, "Night Train" |
+
+The later files then go by their title, but only when all of this is true:
+
+- The title is exactly the title of a track. The artist's name, a "feat." and a remaster note beside it don't count. A radio edit, a mono mix or a clean version is not the same title.
+- No file with another number has that title too.
+- Enough songs the pressing does not have stand in front of the file to explain its number: one for a number that is one too high, two for two.
+- The file whose place it takes has a clearly different title. `04 - Harbor.flac` stays track 4, "Harbour", also next to `05 - Harbour.flac`.
+
+In every other case the number decides, as it always does.
+
 </details>
 
 <details class="ha-more"><summary>What is left alone</summary>
 
 - Covers, logs, cue sheets, playlists and text files stay in the download.
-- A bonus track whose number is not on the chosen pressing is left alone and listed in the import.
+- A bonus track whose number is not on the chosen pressing is left alone and listed in the import. So is one in the middle of the album when the titles of the files after it show that the numbers have moved up.
 - Tracks you already have, or that are not kept up to date.
 - When two files fit one track, such as a FLAC and an MP3, the bigger one is used.
 
