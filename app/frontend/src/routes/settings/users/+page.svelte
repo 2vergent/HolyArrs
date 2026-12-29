@@ -15,7 +15,7 @@
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import MoreOptions from '#lib/ui/MoreOptions.svelte';
-	import { choosePreset, presetOf, presetOptions, tickPerm, type Mix, Sessions, AppTokens, UserMediaLink, DeletePersonAsk, focusAfterAsk, InviteLinks, InviteMediaPicker, NewPeopleCard, PermLine, type NewPeople, type Invite, type User, kidLabel, ratingChoices } from '#lib/accounts/index.ts';
+	import { choosePreset, presetOf, presetOptions, tickPerm, type Mix, Sessions, AppTokens, UserMediaLink, DeletePersonAsk, focusAfterAsk, InviteLinks, InviteMediaPicker, NewPeopleCard, PermLine, PersonEmail, type NewPeople, type Invite, type User, kidLabel, ratingChoices } from '#lib/accounts/index.ts';
 	import type { AskSettings, LimitKind, LimitRow, PersonQualities, QualityLine } from '#lib/requests/index.ts';
 	import { PersonFolders, QualityPicker, kindAsks, limitValue } from '#lib/requests/index.ts';
 	import { onMount } from 'svelte';
@@ -119,6 +119,7 @@
 	let editHidden = $state<string[]>([]);
 	let editPersonal = $state(false);
 	let editEmail = $state('');
+	let emailError = $state('');
 	let saving = $state(false);
 	let editOpen = $state(false);
 
@@ -184,9 +185,7 @@
 				limits = Object.fromEntries(r.limits.map((l) => [l.user_id, l]));
 				qualityLines = r.lines ?? null;
 			})
-			.catch(() => {
-				limits = {};
-			});
+			.catch(() => {}); // what was read before stays: an open sheet saves from it
 	}
 
 	function pickRole(r: 'admin' | 'member') {
@@ -282,6 +281,7 @@
 		editHidden = [...(u.hidden_parts ?? [])];
 		editPersonal = !!u.personal_view;
 		editEmail = u.email ?? '';
+		emailError = '';
 		const l = limits[u.id];
 		editLimits = {
 			movies: l?.movies_per_week == null ? '' : String(l.movies_per_week),
@@ -300,10 +300,8 @@
 			await api.put(`/users/${u.id}`, body);
 			toasts.push(done, 'ok');
 			await load();
-			return true;
 		} catch (e) {
 			toasts.push(t('settings.users.couldntSave'), 'fail', { body: message(e) });
-			return false;
 		} finally {
 			saving = false;
 		}
@@ -318,24 +316,38 @@
 		// Only when it was changed here: they may have saved another one meanwhile.
 		if (editEmail.trim() !== (u.email ?? '')) body.email = editEmail.trim();
 		const row = limits[u.id];
+		let own: Record<string, unknown> | null = null;
 		if (row) {
 			// People who approve have no weekly limit to edit: their stored values go back as they are, beside the qualities.
-			const own = row.no_limit
+			own = row.no_limit
 				? { movies_per_week: row.movies_per_week, shows_per_week: row.shows_per_week, music_per_week: row.music_per_week, qualities: editQualities, folders: editFolders }
 				: { movies_per_week: limitValue(editLimits.movies), shows_per_week: limitValue(editLimits.shows), music_per_week: limitValue(editLimits.music), qualities: editQualities, folders: editFolders };
 			if (Object.values(own).includes(undefined)) {
 				toasts.push(t('settings.users.limitInvalid'), 'fail', { body: t('settings.users.limitInvalidBody') });
 				return;
 			}
-			try {
-				await api.put(`/ask-limits/${u.id}`, own);
-			} catch (err) {
-				toasts.push(t('settings.users.couldntSave'), 'fail', { body: message(err) });
+		}
+		saving = true;
+		emailError = '';
+		try {
+			// The person first: a wrong email is refused before anything is saved.
+			await api.put(`/users/${u.id}`, body);
+			if (u.email !== undefined) u.email = editEmail.trim(); // stored now, also when the next line fails
+			if (own) await api.put(`/ask-limits/${u.id}`, own);
+			toasts.push(t('settings.users.saved', { name: u.name }), 'ok');
+			await load();
+			editOpen = false;
+		} catch (err) {
+			if (err instanceof ApiError && err.body.code === 'email') {
+				emailError = message(err);
+				document.getElementById('edit-email')?.focus();
 				return;
 			}
+			toasts.push(t('settings.users.couldntSave'), 'fail', { body: message(err) });
+			void load(); // the person may be saved already
+		} finally {
+			saving = false;
 		}
-		if (await put(u, body, t('settings.users.saved', { name: u.name }))) editOpen = false;
-		else loadLimits(); // those were saved already
 	}
 
 	async function setState(u: User, state: 'active' | 'disabled') {
@@ -602,9 +614,7 @@
 				</fieldset>
 			{/if}
 			{#if editing.email !== undefined}
-				<Field id="edit-email" label={t('settings.users.email')} hint={t('settings.users.emailHint')}>
-					<input id="edit-email" class="input" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="person@example.com" bind:value={editEmail} />
-				</Field>
+				<PersonEmail bind:value={editEmail} bind:error={emailError} />
 			{/if}
 			{#if !requestsOff && limits[editing.id] && !limits[editing.id].no_limit}
 				<fieldset class="field" aria-describedby="limits-hint">

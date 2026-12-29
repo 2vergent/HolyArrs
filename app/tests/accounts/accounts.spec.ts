@@ -157,7 +157,23 @@ test('the owner types a member\'s email in People, and the member sees it in My 
 	await own.getByRole('button', { name: 'Change ana' }).click();
 	const sheet = own.getByRole('dialog');
 	await expect(sheet.getByLabel('Email')).toHaveValue('');
+	// No email Alert here yet, so it says that nothing is sent.
+	await expect(sheet.getByLabel('Email')).toHaveAccessibleDescription(/Nothing is sent yet/);
+
+	// A wrong one is said at the field, and nothing of that save is kept.
+	await sheet.getByLabel('Email').fill('ana@');
+	await sheet.locator('#limit-movies').fill('7');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
+	await expect(sheet.getByLabel('Email')).toHaveAccessibleDescription(/does not look right/);
+	await expect(sheet.getByLabel('Email')).toBeFocused();
+	await sheet.screenshot({ path: test.info().outputPath('person-email-wrong.png') });
+	const { limits } = await (await own.request.get('/api/v1/ask-limits')).json();
+	expect(limits.filter((l: { movies_per_week: number | null }) => l.movies_per_week === 7)).toEqual([]);
+	await sheet.locator('#limit-movies').fill('');
+
 	await sheet.getByLabel('Email').fill('ana@example.org');
+	await expect(sheet.getByLabel('Email')).not.toHaveAttribute('aria-invalid');
 	await sheet.screenshot({ path: test.info().outputPath('person-email.png') });
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toHaveCount(0);
@@ -183,6 +199,29 @@ test('the owner types a member\'s email in People, and the member sees it in My 
 	await ana.reload();
 	await expect(ana.locator('#tg-pushover')).toHaveValue('a'.repeat(30)); // loaded
 	await expect(ana.locator('#tg-email')).toHaveValue('');
+
+	// The email is saved and the limits are not: the sheet keeps both, so saving again finishes it.
+	const weekly = async () => (await (await own.request.get('/api/v1/ask-limits')).json()).limits.map((l: { movies_per_week: number | null }) => l.movies_per_week);
+	await own.getByRole('button', { name: 'Change ana' }).click();
+	await sheet.getByLabel('Email').fill('typo@example.org');
+	await sheet.locator('#limit-movies').fill('7');
+	await own.route(/\/api\/v1\/ask-limits/, (r) => r.fulfill({ status: 500, json: { error: 'no' } }));
+	const reread = own.waitForResponse((r) => r.url().endsWith('/ask-limits') && r.request().method() === 'GET');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await reread;
+	await expect(sheet.locator('#limit-movies')).toHaveValue('7');
+	await own.unroute(/\/api\/v1\/ask-limits/);
+	await sheet.getByLabel('Email').fill('');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toHaveCount(0);
+	expect(await weekly()).toContain(7);
+	await ana.reload();
+	await expect(ana.locator('#tg-pushover')).toHaveValue('a'.repeat(30)); // loaded
+	await expect(ana.locator('#tg-email')).toHaveValue('');
+	await own.getByRole('button', { name: 'Change ana' }).click();
+	await sheet.locator('#limit-movies').fill('');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toHaveCount(0);
 });
 
 test('a member sees Home, the Library, Search, Requests and My account only', async () => {
