@@ -6,16 +6,35 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/importer"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
+	"golang.org/x/text/language"
 )
 
 // soundOnly are sound files that are never a music track (importer.IsAudio).
 var soundOnly = map[string]bool{".ac3": true, ".eac3": true, ".ec3": true, ".dts": true, ".dtshd": true, ".thd": true, ".truehd": true, ".mp2": true}
+
+// isSoundFile says a file of this name can hold a video's sound.
+func isSoundFile(name string) bool {
+	ext := strings.ToLower(filepath.Ext(name))
+	return importer.IsAudio(ext) || soundOnly[ext]
+}
+
+// soundNamedFor says name is a sound file named like the video called stem
+// (its file name without the extension).
+func soundNamedFor(stem, name string) bool {
+	rest := strings.TrimSuffix(name, filepath.Ext(name))
+	if !isSoundFile(name) || len(rest) < len(stem) || !strings.EqualFold(rest[:len(stem)], stem) {
+		return false
+	}
+	rest = rest[len(stem):]
+	return rest == "" || strings.ContainsRune(". -_[(", rune(rest[0]))
+}
 
 // soundBeside says a sound file named like the video lies next to it:
 // "Movie.mka" or "Movie.ger.ac3" with "Movie.mkv".
@@ -24,18 +43,88 @@ func soundBeside(video string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	stem := strings.ToLower(strings.TrimSuffix(filepath.Base(video), filepath.Ext(video)))
+	stem := strings.TrimSuffix(filepath.Base(video), filepath.Ext(video))
 	for _, e := range entries {
-		name := strings.ToLower(e.Name())
-		ext := filepath.Ext(name)
-		if e.IsDir() || !importer.IsAudio(ext) && !soundOnly[ext] {
-			continue
-		}
-		if rest, ok := strings.CutPrefix(strings.TrimSuffix(name, ext), stem); ok && (rest == "" || strings.ContainsRune(". -_[(", rune(rest[0]))) {
+		if !e.IsDir() && soundNamedFor(stem, e.Name()) {
 			return true, nil
 		}
 	}
 	return false, nil
+}
+
+// trackWords are the words besides a language that say which sound a file is.
+var trackWords = map[string]bool{"forced": true, "foreign": true, "commentary": true, "sdh": true, "cc": true, "dub": true, "dubbed": true}
+
+// scripts are what a language code may name after its hyphen besides a region.
+var scripts = map[string]bool{"hans": true, "hant": true, "latn": true, "cyrl": true, "arab": true}
+
+// regionOrScript says s can follow the hyphen of a language code, as in pt-BR,
+// es-419 or zh-Hans.
+func regionOrScript(s string) bool {
+	if scripts[strings.ToLower(s)] || s == "419" {
+		return true
+	}
+	r, err := language.ParseRegion(s)
+	return len(s) == 2 && err == nil && r.IsCountry()
+}
+
+// sequelNumber says w reads as a roman numeral: "VI" is the sixth film, not
+// Vietnamese, which a file name writes "vi".
+func sequelNumber(w string) bool {
+	return w != strings.ToLower(w) && strings.Trim(strings.ToLower(w), "ivxlcdm") == ""
+}
+
+// ownSoundName says name is the video's name, or that name and an ending that
+// can only describe a sound track: at most one language, and track words. It
+// is stricter than soundNamedFor, as moving another film's file is worse than
+// leaving one behind: "Up 2.mka" may belong to a film once called "Up 2".
+func ownSoundName(stem, name string) bool {
+	if !soundNamedFor(stem, name) {
+		return false
+	}
+	rest := strings.TrimSuffix(name, filepath.Ext(name))[len(stem):]
+	if rest == "" {
+		return true
+	}
+	if !slices.ContainsFunc([]string{".", "[", "(", " [", " (", " - "}, func(p string) bool { return strings.HasPrefix(rest, p) }) {
+		return false
+	}
+	languages, words := 0, 0
+	for _, w := range strings.FieldsFunc(rest, func(r rune) bool { return strings.ContainsRune(" ._[]()", r) }) {
+		if w == "-" {
+			continue
+		}
+		words++
+		if trackWords[strings.ToLower(w)] {
+			continue
+		}
+		code, after, hyphen := strings.Cut(w, "-")
+		if sequelNumber(code) || (hyphen && !regionOrScript(after)) || importer.Language(w) == "" {
+			return false
+		}
+		languages++
+	}
+	return words > 0 && languages <= 1
+}
+
+// besideSound lists the sound files among ents that move with the video
+// called stem. Only plain files move, and one named after another video with
+// a longer name, a link included, is that video's.
+func besideSound(stem string, ents []os.DirEntry) []string {
+	var longer, out []string
+	for _, e := range ents {
+		n := e.Name()
+		if s := strings.TrimSuffix(n, filepath.Ext(n)); !e.IsDir() && importer.IsVideo(filepath.Ext(n)) && len(s) > len(stem) && strings.EqualFold(s[:len(stem)], stem) {
+			longer = append(longer, s)
+		}
+	}
+	for _, e := range ents {
+		n := e.Name()
+		if e.Type().IsRegular() && ownSoundName(stem, n) && !slices.ContainsFunc(longer, func(s string) bool { return soundNamedFor(s, n) }) {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // noSoundOfItsOwn says a video has no audio track, so its sound can come and
