@@ -21,10 +21,11 @@
 	let draft = $state<RuleDraft>(emptyDraft());
 	let editOpen = $state(false);
 	let saving = $state(false);
-	const forms = formOpenings(() => editOpen);
+	const forms = formOpenings(() => editOpen, () => draft);
 	let preview = $state<CleanupPreview | null>(null);
 	let previewOf = $state('');
 	let previewOpen = $state(false);
+	const previews = formOpenings(() => previewOpen);
 	const kindFolders = $derived(folders.filter((f) => f.kind === draft.kind));
 
 	onMount(() => {
@@ -61,12 +62,16 @@
 	async function save() {
 		saving = true;
 		const sent = forms.sent();
+		const id = editing?.id;
 		try {
 			if (editing) await api.put(`/library/cleanup-rules/${editing.id}`, ruleBody(draft));
 			else await api.post('/library/cleanup-rules', ruleBody(draft));
 			if (sent.shown()) editOpen = false;
 			toasts.push(t('mediafiles.cleanup.saved'), 'ok');
 			await load();
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = list?.rules.find((r) => r.id === id);
+			if (now && !saving && editing?.id === now.id && sent.reopened()) openEdit(now);
 		} catch (e) {
 			toasts.push(t('mediafiles.cleanup.saveFailed'), 'fail', { body: message(e) });
 		} finally {
@@ -97,11 +102,15 @@
 		preview = null;
 		previewOf = r?.name ?? draft.name;
 		previewOpen = true;
+		previews.opened();
+		// A slow preview must not fill or close the window of a rule previewed since: its titles would show under the wrong name.
+		const sent = previews.sent();
 		try {
-			preview = r ? await api.get<CleanupPreview>(`/library/cleanup-rules/${r.id}/preview`) : await api.post<CleanupPreview>('/library/cleanup-rules/preview', ruleBody(draft));
+			const found = r ? await api.get<CleanupPreview>(`/library/cleanup-rules/${r.id}/preview`) : await api.post<CleanupPreview>('/library/cleanup-rules/preview', ruleBody(draft));
+			if (sent.shown()) preview = found;
 			if (r) await load();
 		} catch (e) {
-			previewOpen = false;
+			if (sent.shown()) previewOpen = false;
 			toasts.push(t('mediafiles.cleanup.previewFailed'), 'fail', { body: message(e) });
 		}
 	}
