@@ -99,7 +99,6 @@
 	}
 
 	async function showPreview(r: CleanupRule | null) {
-		const n = ++previews;
 		preview = null;
 		previewOf = r?.name ?? draft.name;
 		previewOpen = true;
