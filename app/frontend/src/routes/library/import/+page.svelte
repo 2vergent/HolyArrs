@@ -539,7 +539,6 @@
 
 <svelte:head><title>{t('library.import.title')} · HolyArrs</title></svelte:head>
 
-<!-- How the running scan or import stands: in the top card, and under the folders once they are listed. -->
 {#snippet status()}
 	{#if sent}
 		{@const through = throughNow(sent, scanCount(job?.ProgressNote))}
@@ -557,7 +556,6 @@
 	{#if silent}<p class="xs bad-text" role="status" data-testid="not-answering">{t('library.import.stillTrying')}</p>{/if}
 	{#if error}<p class="form-error" role="alert">{error}</p>{/if}
 {/snippet}
-
 <LibraryToolPage title={t('library.import.title')}>
 
 <p class="tp-msg good" data-testid="nothing-moved">
@@ -684,7 +682,6 @@
 					{t(picks.length === 1 ? 'library.import.adoptOne' : 'library.import.adoptMany', { n: picks.length.toLocaleString(appLocale()), word: w, words: ws })}
 				</Button>
 			</div>
-			<!-- A long list: the progress stays on screen while these folders are adopted. -->
 			<div class="status" class:pinned={!!sent}>{@render status()}</div>
 		</section>
 	{/if}
@@ -744,9 +741,7 @@
 		width: 100%;
 		margin-top: var(--s-4);
 	}
-	.status.pinned { position: sticky; bottom: 16px; z-index: 20; margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface-1); box-shadow: var(--shadow-card), 0 8px 28px color-mix(in srgb, var(--shade, #000) 18%, transparent); }
-	.status.pinned .bar { margin-top: 0; }
-	.status.pinned p:last-child { margin-bottom: 0; }
+	.status.pinned { position: sticky; bottom: 16px; z-index: 20; margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface-1); box-shadow: var(--shadow-card), 0 8px 28px color-mix(in srgb, var(--shade, #000) 18%, transparent); } .status.pinned .bar { margin-top: 0; } .status.pinned p:last-child { margin-bottom: 0; }
 	@media (max-width: 767px) { .status.pinned { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 8px); } }
 	/* The toolbar and the folders sit a step under the intro, as on the Library page. */
 	.checkbar { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin-top: 14px; }
