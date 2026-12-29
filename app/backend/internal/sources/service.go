@@ -496,6 +496,9 @@ func fill(in Input, src *domain.Source, isNew bool) (key, proxyPass string, err 
 		return "", "", ErrName
 	}
 	src.Name = name
+	if !isNew {
+		sameNamed(&in, src)
+	}
 	if isNew || in.Format != "" {
 		if !slices.Contains([]string{"torznab", "newznab", "rss", "site"}, in.Format) {
 			return "", "", ErrFormat
@@ -516,6 +519,10 @@ func fill(in Input, src *domain.Source, isNew bool) (key, proxyPass string, err 
 				return "", "", ErrSite
 			}
 			site.ID = id
+		}
+		if !isNew && site.Uses != "" && id != src.Extra[extraSiteKind] {
+			// A named site is saved as a type of its own, so it is only picked when adding.
+			return "", "", ErrSite
 		}
 		if in.Protocol != "" && in.Protocol != namedProtocol(site) {
 			return "", "", ErrProtocol

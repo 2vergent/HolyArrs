@@ -231,6 +231,8 @@ export function pickSite(f: SourceForm, id: string): void {
 	const s = siteByID(id);
 	if (!s) return;
 	const before = siteByID(f.site);
+	// A key belongs to the site it was typed for.
+	if (f.site !== s.id) f.api_key = '';
 	f.site = s.id;
 	f.protocol = siteProtocol(s.id);
 	f.url = s.url;
@@ -263,6 +265,9 @@ function codeList(v: string): string[] {
 		.map((c) => c.trim().toLowerCase())
 		.filter(Boolean);
 }
+
+// keySiteOf is the list's entry whose words for the key the form shows: the site picked now, or the one a saved Source was added as.
+export const keySiteOf = (f: Pick<SourceForm, 'format' | 'site' | 'named_site'>) => siteByID(f.named_site || (f.format === 'site' ? f.site : ''));
 
 // feedOnly says the Source can't be searched: an rss feed, also one picked by name.
 export const feedOnly = (f: Pick<SourceForm, 'format' | 'site'>) => f.format === 'rss' || (f.format === 'site' && siteByID(f.site)?.uses === 'rss');
