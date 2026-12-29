@@ -4,6 +4,7 @@
 	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import Confirm from '#lib/ui/Confirm.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import FormActions from '#lib/ui/FormActions.svelte';
 	import SettingsCard from '#lib/ui/SettingsCard.svelte';
@@ -35,6 +36,8 @@
 		get runFlow() { return runFlow; }, get step() { return step; },
 	};
 	const passwordFlow = createMovePassword(passwordFlowCtx);
+	// Move wants the password again: Settings asks in a pop-up where Move was pressed (first-run setup has its own box).
+	let checkPw = $state(false);
 	onMount(() => {
 		const onReauth = (e: Event) => {
 			const path = (e as CustomEvent<{ path?: string }>).detail?.path ?? '';
@@ -47,7 +50,10 @@
 					passwordFlow.resumeMove = true;
 					passwordFlow.pwSheet = true;
 				}
-			} else if (path === '/migrate/moves') passwordFlow.waitForCheck();
+			} else if (path === '/migrate/moves') {
+				passwordFlow.waitForCheck();
+				checkPw = !embedded;
+			}
 		};
 		window.addEventListener('holyarrs:reauth', onReauth);
 		return () => window.removeEventListener('holyarrs:reauth', onReauth);
@@ -757,6 +763,11 @@
 
 <Sheet bind:open={passwordFlow.pwSheet} title={passwordFlow.pwStale ? t('ui.confirm.confirmItSYou') : t('settings.move.setPasswordFirst')} size="sm">
 	<PasswordCheck flow={passwordFlow} submit={t('settings.move.setPasswordMove')} oneCol />
+</Sheet>
+
+<!-- Closed without confirming: the import no longer waits, so a later check elsewhere can't start it. -->
+<Sheet open={checkPw && !session.s.localRecent} title={t('settings.layout.confirmPasswordLabel')} description={t('settings.layout.confirmPasswordDesc')} size="sm" onclose={() => { checkPw = false; if (!session.s.localRecent) passwordFlow.resumeMove = false; }}>
+	<Confirm action="password">{#snippet children()}{/snippet}</Confirm>
 </Sheet>
 
 <BeforeSheet

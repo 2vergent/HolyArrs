@@ -121,8 +121,8 @@
 			session.s.localRecent = false;
 			// My account asks inline, next to the control that needs it, and so does Jackett or Prowlarr, above its Connect button.
 			if (currentSection?.group === 'profile' || detail?.path?.startsWith('/bridges')) return;
-			// Move from other apps shows its own set-a-password card in the step.
-			if (!session.s.hasPassword && detail?.path?.startsWith('/migrate')) return;
+			// Move from other apps asks in its own step: a pop-up for Move, or the set-a-password card.
+			if (detail?.path === '/migrate/moves' || (!session.s.hasPassword && detail?.path?.startsWith('/migrate'))) return;
 			const open = reauth !== null;
 			if (reauth !== 'load') reauth = method === 'GET' ? 'load' : 'save';
 			// The box opens in view by itself; asked again while it is already open (the button pressed again further down), bring it back.
