@@ -767,7 +767,8 @@
 
 <!-- Closed without confirming: the import no longer waits, so a later check elsewhere can't start it. -->
 <Sheet open={checkPw && !session.s.localRecent} title={t('settings.layout.confirmPasswordLabel')} description={t('settings.layout.confirmPasswordDesc')} size="sm" onclose={() => { checkPw = false; if (!session.s.localRecent) passwordFlow.resumeMove = false; }}>
-	<Confirm action="password">{#snippet children()}{/snippet}</Confirm>
+	<!-- Built as the pop-up opens, so the cursor lands in the password field and nothing typed before is kept. -->
+	{#if checkPw}<Confirm action="password">{#snippet children()}{/snippet}</Confirm>{/if}
 </Sheet>
 
 <BeforeSheet

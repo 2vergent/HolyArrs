@@ -38,7 +38,7 @@ test("Import asks for the password in a pop-up", async ({ page }) => {
   };
   await start();
   const box = page.getByRole("dialog", { name: "Confirm your password" });
-  await expect(box.locator("input[type=password]:visible")).toBeInViewport();
+  await expect(box.locator("input[type=password]:visible")).toBeFocused();
   await expect(page.locator("#settings-reauth")).toHaveCount(0);
 
   // Closing it starts nothing, and pressing Import asks again.
