@@ -182,7 +182,7 @@ func TestSoundLanguages(t *testing.T) {
 		"x.ger.commentary.mka": "", "x.No-Way.mka": "", "x German Soundtrack.mka": "", "Rus Sound/[Group]/a.mka": "ru", "Audio/x.ger.mka": ""} {
 		lf := mediafiles.LibraryFolder{Path: t.TempDir()}
 		putSounds(t, lf, "", "x.mkv", file)
-		if has, got, err := soundBeside("", filepath.Join(lf.Path, "x.mkv")); strings.Join(got, " ") != want || !has || err != nil {
+		if has, got, err := soundBeside(filepath.Dir(lf.Path), filepath.Join(lf.Path, "x.mkv")); strings.Join(got, " ") != want || !has || err != nil {
 			t.Errorf("%s: %v %v %v, want %q", file, has, got, err, want)
 		}
 	}
@@ -204,7 +204,7 @@ func TestSoundInAFolderBesideTheVideo(t *testing.T) {
 		"Soundtrack/x.flac": false, "Sound of Metal (2019)/theme.mp3": false, "Audio/notes.txt": false, "Extras/x.mka": false, "English/x.mka": false} {
 		lf := mediafiles.LibraryFolder{Path: t.TempDir()}
 		putSounds(t, lf, "", "x.mkv", file)
-		if got, _, err := soundBeside("", filepath.Join(lf.Path, "x.mkv")); got != want || err != nil {
+		if got, _, err := soundBeside(filepath.Dir(lf.Path), filepath.Join(lf.Path, "x.mkv")); got != want || err != nil {
 			t.Errorf("%s: %v %v", file, got, err)
 		}
 	}

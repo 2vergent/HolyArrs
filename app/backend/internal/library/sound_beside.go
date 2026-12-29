@@ -43,7 +43,11 @@ func soundNamedFor(stem, name string) bool {
 // name: a rename doesn't reach in there. Loose in the Library folder root, such
 // a folder says nothing about one video.
 func soundBeside(root, video string) (bool, []string, error) {
-	dir := filepath.Dir(video)
+	rel, err := filepath.Rel(root, filepath.Dir(video))
+	if err != nil || !filepath.IsLocal(rel) {
+		return false, nil, errors.New("the video is outside its Library folder")
+	}
+	dir := filepath.Join(root, rel)
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return false, nil, err
