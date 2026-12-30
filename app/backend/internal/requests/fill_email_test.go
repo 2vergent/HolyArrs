@@ -86,3 +86,34 @@ func TestFillEmailGoesAheadOfWaitingWrites(t *testing.T) {
 		t.Error("the sign-in waits behind another write")
 	}
 }
+
+// An email typed while a sign-in waits to save its own is not overwritten.
+func TestFillEmailWhileSaving(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(t)
+	typed, saved := make(chan bool), make(chan bool)
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		err := r.st.Write(ctx, func(tx *sql.Tx) error {
+			_, err := SaveEmail(tx, r.ana.UserID, "mine@example.test")
+			close(typed)
+			<-saved
+			return err
+		})
+		if err != nil {
+			t.Error(err)
+		}
+	})
+	<-typed
+	wg.Go(func() {
+		if err := FillEmail(ctx, r.st, r.ana.UserID, "sso@example.test"); err != nil {
+			t.Error(err)
+		}
+	})
+	time.Sleep(50 * time.Millisecond) // now the sign-in has seen no email, and waits
+	close(saved)
+	wg.Wait()
+	if got, err := ReadTargets(ctx, r.st.Read(), r.ana.UserID); err != nil || *got.Email != "mine@example.test" {
+		t.Errorf("%q (%v)", *got.Email, err)
+	}
+}

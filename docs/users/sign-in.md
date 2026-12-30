@@ -104,7 +104,7 @@ When someone signs in and the provider sends their email, HolyArrs fills it in u
 - Not when the provider says that the address isn't verified.
 - It is used to send them messages. Accounts are matched by the provider's own account id, never by email. Only a new person whose provider sends no name and no username gets their email as username.
 
-Many providers send the email only when HolyArrs asks for it. Allow the `email` scope for the HolyArrs client at your provider, then turn on **Ask for the email too**. Some providers, such as Authelia, turn down every single sign-on while that scope isn't allowed. Password sign-in keeps working.
+Many providers send the email only when HolyArrs asks for it. Allow the `email` scope for the HolyArrs client at your provider, then turn on **Ask for the email too**. Some providers, such as Authelia, turn down every single sign-on while that scope isn't allowed. People without a password can't sign in then: sign in with yours and turn the switch off again.
 
 ### Change the issuer or client id
 

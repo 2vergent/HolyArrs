@@ -31,6 +31,7 @@ func TestSingleSignOnFillsInMyEmail(t *testing.T) {
 		t.Fatal(err)
 	}
 	var nonce, issuer string
+	person := map[string]any{"sub": "s1", "name": "Ana", "email": "ana@example.test"}
 	say := func(w http.ResponseWriter, v any) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(v)
@@ -49,7 +50,7 @@ func TestSingleSignOnFillsInMyEmail(t *testing.T) {
 			t.Error(err)
 			return
 		}
-		raw, err := jwt.Signed(signer).Claims(map[string]any{"iss": issuer, "sub": "s1", "aud": "holyarrs", "nonce": nonce, "name": "Ana", "email": "ana@example.test",
+		raw, err := jwt.Signed(signer).Claims(person).Claims(map[string]any{"iss": issuer, "aud": "holyarrs", "nonce": nonce,
 			"iat": time.Now().Unix(), "exp": time.Now().Add(time.Hour).Unix()}).Serialize()
 		if err != nil {
 			t.Error(err)
@@ -104,21 +105,30 @@ func TestSingleSignOnFillsInMyEmail(t *testing.T) {
 		}
 	}
 	browser()("POST", "/api/v1/auth/setup", `{"name":"luis","password":"a long test passphrase"}`)
-	ana := browser()
-	var start struct {
-		AuthURL string `json:"auth_url"`
+	signIn := func() string {
+		t.Helper()
+		who := browser()
+		var start struct {
+			AuthURL string `json:"auth_url"`
+		}
+		decodeJSON(t, who("POST", "/api/v1/auth/oidc/start", ""), &start)
+		u, err := url.Parse(start.AuthURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		nonce = u.Query().Get("nonce")
+		who("GET", "/api/v1/auth/oidc/callback?code=ok&state="+url.QueryEscape(u.Query().Get("state")), "")
+		who("POST", "/api/v1/auth/oidc/finish", "")
+		var mine struct{ Email string }
+		decodeJSON(t, who("GET", "/api/v1/my/alerts", ""), &mine)
+		return mine.Email
 	}
-	decodeJSON(t, ana("POST", "/api/v1/auth/oidc/start", ""), &start)
-	u, err := url.Parse(start.AuthURL)
-	if err != nil {
-		t.Fatal(err)
+	if got := signIn(); got != "ana@example.test" {
+		t.Errorf("My account has %q", got)
 	}
-	nonce = u.Query().Get("nonce")
-	ana("GET", "/api/v1/auth/oidc/callback?code=ok&state="+url.QueryEscape(u.Query().Get("state")), "")
-	ana("POST", "/api/v1/auth/oidc/finish", "")
-	var mine struct{ Email string }
-	decodeJSON(t, ana("GET", "/api/v1/my/alerts", ""), &mine)
-	if mine.Email != "ana@example.test" {
-		t.Errorf("My account has %q", mine.Email)
+	// One the provider doesn't stand by is not kept.
+	person = map[string]any{"sub": "s2", "name": "Bo", "email": "bo@example.test", "email_verified": false}
+	if got := signIn(); got != "" {
+		t.Errorf("an unverified email was kept: %q", got)
 	}
 }
