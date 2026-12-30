@@ -8,6 +8,7 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 ### Added
 - People: the owner can add or change a person's email, so they get email Alerts. ([#3067](https://github.com/HolyArrs/HolyArrs/pull/3067), [#3576](https://github.com/HolyArrs/HolyArrs/pull/3576), [#3050](https://github.com/HolyArrs/HolyArrs/issues/3050)) [@mandopatriot]
 ### Changed
+- Integrity Check 0.4.3 is new in the plugins list: it finds damaged video files. ([HolyArrs-Plugins#25](https://github.com/HolyArrs/HolyArrs-Plugins/pull/25)) [@lightningdocfd]
 - Postarr 1.0.5 is in the plugins list. ([HolyArrs-Plugins#23](https://github.com/HolyArrs/HolyArrs-Plugins/pull/23)) [@ArChAnG3LsFuRy]
 ### Fixed
 - Search: a movie search is much faster on a big Library when releases give no year. ([#3341](https://github.com/HolyArrs/HolyArrs/pull/3341), [#3338](https://github.com/HolyArrs/HolyArrs/issues/3338)) [@jcharette]
