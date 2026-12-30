@@ -391,12 +391,14 @@ func (m *Manager) removeFromClient(ctx context.Context, dr domain.Downloader, id
 }
 
 // dangerous returns names of files that run code or hide their type. The bidi control characters reverse text, so a name can look like a harmless extension.
+// Python programs only count when no media came with them and no archive is big enough to hold it.
 func dangerous(files []File) []string {
+	python := !hasMedia(files) && archiveSetSize(files) < mediafiles.MinVideo
 	var bad []string
 	for _, f := range files {
 		name := path.Base(strings.ReplaceAll(f.Name, `\`, "/"))
 		ext := strings.ToLower(path.Ext(strings.TrimRight(name, ". ")))
-		if dangerousExt[ext] || strings.ContainsAny(name, "‭‮⁦⁧⁨⁩") {
+		if dangerousExt[ext] || python && pythonExt[ext] || strings.ContainsAny(name, "‭‮⁦⁧⁨⁩") {
 			bad = append(bad, name)
 		}
 	}
