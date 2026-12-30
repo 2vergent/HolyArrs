@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: indeksētāju vietnes tagad nāk no tiešsaistes saraksta.** Vietni var salabot vai pievienot bez jaunas versijas, un viltoti torentu ieraksti vairs netiek izvēlēti paši no sevis. [Skaties, kas jauns](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: lielās bibliotēkas meklē un atveras daudz ātrāk.** Meklējot filmas, seriālus un izpildītājus, kā arī sadaļā Izpētīt vairs nav jāgaida, un īpašnieks var pievienot cilvēka e-pastu. [Skaties, kas jauns](https://holyarrs.com/whats-new/)
 
 > Katrs plakāts, treileris un vērtējums tavā HolyArrs nāk no servera, ko es pats uzturu un apmaksāju, lai tas paliktu bezmaksas visiem. Ja HolyArrs ir padarījis filmu vakaru mazliet labāku, sponsors palīdz mums visiem uzturēt gaismu 💛
 >

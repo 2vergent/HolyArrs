@@ -486,7 +486,7 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 			}
 		}
 	}
-	slotTo, reason := mediafiles.SlotNeedsADecision, waitForFiles(d, im.nothingPlaced(dr, d.FilesSeen, plan), time.Now())
+	slotTo, reason := mediafiles.SlotNeedsADecision, waitForFiles(d, root, im.nothingPlaced(dr, d.FilesSeen, plan), time.Now())
 	if why := notPlacedWhy(root, plan, imp.Result); why != "" {
 		reason = why
 	} else if why := im.unseenWhy(dr, d.SavePath, t.ReleaseName, d.FilesSeen, root, rootOK, plan, len(cands) == 0); why != "" {
@@ -518,7 +518,7 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 	if up.old != nil {
 		oldRel = up.old.RelativePath
 	}
-	newName, newGroup, newFacts := "", "", map[string]any(nil)
+	var newFile mediafiles.File
 	now := time.Now().UTC()
 	stuckRel := ""
 	err = im.Store.Write(ctx, func(tx *sql.Tx) error {
@@ -560,7 +560,6 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 			name, p := t.movieName(step.SourceFile, releasename.Parse(filepath.Base(step.SourceFile), releasename.Hints{}))
 			p = withInspectedResolution(p, up.facts[step.SourceFile])
 			size := sizes[i]
-			newName, newFacts = name, up.facts[step.SourceFile]
 			f := &mediafiles.File{SlotIDs: step.TargetSlotIDs, VersionID: ver.ID, RelativePath: filepath.ToSlash(rel), Size: size, AddedAt: now,
 				Quality:   mediafiles.Quality{Resolution: p.Resolution.Value, Source: p.Source.Value, Codec: p.Codec.Value, HDR: p.HDR.Value},
 				Languages: InspectedLanguages(up.facts[step.SourceFile]), MediaInfo: map[string]any{"step": mediafiles.StepFor(p), "torrent_name": t.ReleaseName, "protocol": t.Protocol}, ReleaseName: &name, Origin: "imported", PlacedBy: r.PlacedBy,
@@ -571,11 +570,12 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 			for k, value := range up.facts[step.SourceFile] {
 				f.MediaInfo[k] = value
 			}
+			keepGrabFlags(ctx, tx, d.ID, f.MediaInfo)
 			mediafiles.RecordReleaseQuality(f.MediaInfo, name, p)
-			newName, newGroup = mediafiles.RecordedName(name, f.MediaInfo), p.Group.Value
 			if g := p.Group.Value; g != "" {
 				f.Group = &g
 			}
+			newFile = *f
 			if f.Protected, err = mediafiles.TakeNotesAtTx(ctx, tx, ver.ID, f.RelativePath); err != nil {
 				return err
 			}
@@ -599,7 +599,7 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 		ge := false
 		if fileID > 0 {
 			var holdsAudio bool
-			ge, holdsAudio = mediafiles.ImportedFile(newName, newGroup, newFacts, ver, ti, up.rules)
+			ge, holdsAudio = mediafiles.PlacedFile(newFile, *newFile.ReleaseName, ver, ti, up.rules)
 			if _, err := tx.Exec("UPDATE slots SET file_id = ?, active_download_id = NULL, good_enough = ? WHERE id = ?", fileID, ge, sl.ID); err != nil {
 				return err
 			}

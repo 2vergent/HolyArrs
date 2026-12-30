@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsoren"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: d'Indexer-Sitte kommen elo aus enger Online-Lëscht.** E Site kann ouni nei Versioun gefléckt oder derbäigesat ginn, a gefälscht Torrenten ginn net méi vum selwen ausgewielt. [Kuck, wat nei ass](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: grouss Bibliothéike sichen a sech opmaache vill méi séier.** Bei der Sich no Filmer, Serien a Kënschtler an an Entdecken muss du net méi waarden, an de Proprietär kann d'E-Mail vun enger Persoun derbäisetzen. [Kuck, wat nei ass](https://holyarrs.com/whats-new/)
 
 > All Poster, all Trailer an all Bewäertung an dengem HolyArrs kënnt vun engem Server, deen ech selwer bedreiwen a bezuelen, fir datt alles fir jidderee gratis bleift. Wann HolyArrs däi Filmowend e bësse besser gemaach huet, da suergt e Sponsor dofir, datt d'Luucht fir eis all net ausgeet 💛
 >

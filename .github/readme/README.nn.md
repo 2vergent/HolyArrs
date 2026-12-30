@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsorar"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: indeksersidene kjem no frå ei liste på nettet.** Ei side kan rettast eller leggjast til utan ein ny versjon, og falske torrentoppføringar blir ikkje lenger valde av seg sjølve. [Sjå kva som er nytt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: store bibliotek søkjer og opnar mykje raskare.** Filmsøk, serie- og artistsøk og Utforsk får deg ikkje lenger til å vente, og eigaren kan leggje til e-posten til ein person. [Sjå kva som er nytt](https://holyarrs.com/whats-new/)
 
 > Alle plakatane, trailerane og vurderingane du ser i HolyArrs, kjem frå ein tenar eg driv og betaler for sjølv, så det blir verande gratis for alle. Har HolyArrs gjort filmkvelden litt betre, bli gjerne sponsor og hjelp til med å halde hjula i gang for oss alle 💛
 >

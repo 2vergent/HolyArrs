@@ -65,7 +65,7 @@ HolyArrs fetches each `.torrent` file itself and sends it to rTorrent, so rTorre
 
 ### rTorrent on a seedbox
 
-When rTorrent runs on another machine, HolyArrs cannot see its download folder. Set up a sync that copies the finished files to a folder HolyArrs can see. Then add a path pair under [Paths](#paths): **Downloader's path** is the seedbox folder, such as `/home/user/downloads`, and **HolyArrs' path** is the local folder the sync fills.
+When rTorrent runs on another machine, HolyArrs cannot see its download folder. Set up a sync that copies the finished files to a folder HolyArrs can see. Then add a path pair under [Paths](#paths): **What rTorrent sees** is the seedbox folder, such as `/home/user/downloads`, and **What HolyArrs sees** is the local folder the sync fills.
 
 ## aria2 address
 
@@ -94,7 +94,7 @@ A speed limit set on an aria2 Downloader goes on its own downloads, not on aria2
 
 ### aria2 on a seedbox
 
-When aria2 runs on another machine, add a path pair under [Paths](#paths): **Downloader's path** is aria2's folder, and **HolyArrs' path** is the local folder your sync fills.
+When aria2 runs on another machine, add a path pair under [Paths](#paths): **What aria2 sees** is aria2's folder, and **What HolyArrs sees** is the local folder your sync fills.
 
 ## Choices
 
@@ -103,6 +103,10 @@ For qBittorrent these sit under **More options**.
 ### Category
 
 HolyArrs files its downloads under this category and only follows that category.
+
+Movies, shows and music can each have their own category. Leave one empty and HolyArrs takes a category your client already has that fits, such as `tv` or `radarr`.
+
+If Sonarr, Radarr or Lidarr still use that torrent client, turn on **Show only HolyArrs items**. HolyArrs then takes none by itself: an empty one uses the main category, and you can still choose others. Categories already filled in stay when you turn it on, so check that none of them belongs to another app. SABnzbd and NZBGet do not have this switch: there, choose categories those apps do not use.
 
 | App | How the category works |
 |---|---|
@@ -128,7 +132,7 @@ HolyArrs moves a torrent once its import is complete. This needs **HolyArrs can 
 
 ### Paths
 
-Fill **Downloader's path** and **HolyArrs' path** under **Different folder names** only when the two apps see the download folder under different names. Example: the Downloader saves to `/data/torrents` and HolyArrs sees it as `/downloads`. **Add a path pair** adds another row.
+Open **Path mapping** and add a pair when the two apps see the download folder under different names. A pair with the same path on both sides renames nothing, but tells HolyArrs where this Downloader's files are. The first column is named after the Downloader's app, such as **What qBittorrent sees**, and the second is **What HolyArrs sees**. Example: the Downloader saves to `/data/torrents` and HolyArrs sees it as `/downloads`. **Add a path pair** adds a row.
 
 The better fix is one shared parent folder mounted at the same path in both containers. See [Folders](../../start/folders/).
 

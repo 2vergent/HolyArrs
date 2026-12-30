@@ -8,6 +8,7 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
 // ReleaseFacts is what the old apps' History and hooks tell of a Release.
@@ -150,4 +151,22 @@ func foundByOtherYear(ctx context.Context, q database.Querier, sourceID int64, n
 	var one int
 	return q.QueryRowContext(ctx, `SELECT 1 FROM releases WHERE source_id = ? AND name = ?
 		AND json_extract(parsed, '$.`+otherYearKey+`') = 1 LIMIT 1`, sourceID, name).Scan(&one) == nil
+}
+
+// updateFlagsTx keeps the indexer flags a stored Release was judged with, so
+// the File imported from it scores the same: a site can start or end a
+// freeleech between two reads of its feed.
+func updateFlagsTx(tx *sql.Tx, releaseID int64, it Item) error {
+	marks := map[string]any{mediafiles.SourceFlagsKey: nil, freeleechKey: nil, doubleUploadKey: nil}
+	if len(it.Flags) > 0 {
+		marks[mediafiles.SourceFlagsKey] = it.Flags
+	}
+	if it.Freeleech {
+		marks[freeleechKey] = true
+	}
+	if it.DoubleUpload {
+		marks[doubleUploadKey] = true
+	}
+	_, err := tx.Exec("UPDATE releases SET parsed = json_patch(parsed, json(?)) WHERE id = ?", jsonText(marks), releaseID)
+	return err
 }

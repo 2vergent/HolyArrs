@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: 이제 인덱서 사이트는 온라인 목록에서 가져옵니다.** 새 버전 없이도 사이트를 고치거나 추가할 수 있고, 가짜 토렌트 항목은 더 이상 자동으로 선택되지 않습니다. [새로운 기능](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: 큰 라이브러리의 검색과 열기가 훨씬 빨라졌습니다.** 영화 검색, TV 시리즈와 아티스트 검색, 탐색에서 더 이상 기다릴 필요가 없고, 소유자는 사용자의 이메일을 추가할 수 있습니다. [새로운 기능](https://holyarrs.com/whats-new/)
 
 > HolyArrs의 모든 포스터, 예고편, 평점은 제가 직접 운영하고 비용을 내는 서버에서 와요. 그래서 모두에게 무료로 유지돼요. HolyArrs 덕분에 영화 보는 밤이 조금 더 즐거워졌다면, 후원으로 우리 모두의 불을 계속 밝혀 주세요 💛
 >

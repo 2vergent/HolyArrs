@@ -3,6 +3,7 @@ package importer
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -191,7 +192,7 @@ func showFolder(ns mediafiles.NamingSettings, stored, name string, year int, ids
 	if f := safeFolder(stored); f != "" {
 		return f
 	}
-	return mediafiles.ShowFolderIn(ns, mediafiles.NameFacts{Title: name, Year: year, TMDB: ids["tmdb"], TVDB: ids["tvdb"], IMDB: ids["imdb"]})
+	return mediafiles.ShowFolderIn(ns, mediafiles.NameFacts{Title: name, Year: year, TMDB: ids["tmdb"], TVDB: ids["tvdb"], TVmaze: ids["tvmaze"], IMDB: ids["imdb"]})
 }
 
 // movieFolder is the folder a movie's file goes in, relative to its
@@ -738,5 +739,21 @@ func byHandInfo(ctx context.Context, db *sql.DB, p releasename.Result, download 
 	if download > 0 && db.QueryRowContext(ctx, "SELECT dr.protocol FROM downloads d JOIN downloaders dr ON dr.id = d.downloader_id WHERE d.id = ?", download).Scan(&proto) == nil {
 		info["protocol"] = proto
 	}
+	keepGrabFlags(ctx, db, download, info)
 	return info
+}
+
+// keepGrabFlags puts the indexer flags of the Release a download came from
+// in the File's media info, so indexer flag traits score the File as they
+// scored the Release and the same quality is not grabbed again for them.
+func keepGrabFlags(ctx context.Context, q database.Querier, download int64, info map[string]any) {
+	var raw string
+	var parsed map[string]any
+	if q.QueryRowContext(ctx, "SELECT r.parsed FROM downloads d JOIN releases r ON r.id = d.release_id WHERE d.id = ?", download).Scan(&raw) != nil ||
+		json.Unmarshal([]byte(raw), &parsed) != nil {
+		return
+	}
+	if flags := mediafiles.SourceFlags(parsed); len(flags) > 0 {
+		info[mediafiles.SourceFlagsKey] = flags
+	}
 }

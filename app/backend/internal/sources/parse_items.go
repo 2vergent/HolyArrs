@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"encoding/xml"
 	"net/url"
 	"strconv"
 	"strings"
@@ -11,9 +12,15 @@ import (
 )
 
 func parseItems(body []byte, protocol string) ([]Item, error) {
-	var x rssXML
+	var x struct {
+		XMLName xml.Name
+		rssXML
+	}
 	if err := outbound.UnmarshalNamesXML(body, &x); err != nil {
 		return nil, &Error{Kind: KindBroken, Msg: "results are not valid XML: " + err.Error()}
+	}
+	if strings.EqualFold(x.XMLName.Local, "html") {
+		return nil, &Error{Kind: KindBroken, Msg: "results are not valid XML: a web page answered"}
 	}
 	out := make([]Item, 0, len(x.Items))
 	for _, it := range x.Items {
@@ -39,7 +46,9 @@ func parseItems(body []byte, protocol string) ([]Item, error) {
 		}
 		leechers := -1
 		for _, a := range it.Attrs {
-			switch strings.ToLower(a.Name) {
+			name := strings.ToLower(a.Name)
+			i.readFlag(name, a.Value)
+			switch name {
 			case "seeders":
 				if n, err := strconv.Atoi(a.Value); err == nil {
 					i.Seeders = &n
@@ -51,15 +60,6 @@ func parseItems(body []byte, protocol string) ([]Item, error) {
 			case "leechers":
 				if n, err := strconv.Atoi(a.Value); err == nil && n >= 0 {
 					leechers = n
-				}
-			case "tag":
-				// Prowlarr also names its flags as tags.
-				if strings.EqualFold(strings.TrimSpace(a.Value), "freeleech") {
-					i.Freeleech = true
-				}
-			case "downloadvolumefactor":
-				if f, err := strconv.ParseFloat(strings.TrimSpace(a.Value), 64); err == nil && f == 0 {
-					i.Freeleech = true
 				}
 			case "infohash":
 				if h := strings.ToLower(strings.TrimSpace(a.Value)); releasename.ValidInfoHash(h) {
