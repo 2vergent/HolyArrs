@@ -509,7 +509,8 @@ type Query struct {
 	feed bool
 	// running is the running number the title ends in, for the second search of an episode in absolute order and the last try in others.
 	running int
-	// byName is the last try for an episode: words only, no season or ep.
+	// byName is the last try: words only, with no season or ep for an episode
+	// and another year for a movie.
 	byName bool
 	try    *lastTryRun // of the last try; nil for any other search
 	// hand is a person's search: an id answer is topped up by a search by
@@ -533,13 +534,13 @@ type Item struct {
 	// ClaimedSeeders is the count the site gave, kept when trackers gave a different one (see realSeeders). nil: Seeders is still the site's.
 	ClaimedSeeders *int
 	Peers          *int
-	// Freeleech: the site said the download does not count against the ratio.
-	Freeleech bool
-	// DoubleUpload: the site counts what is uploaded twice.
-	DoubleUpload bool
-	Published    time.Time
-	InfoHash     string
-	Files        int
+	// Flags are the indexer flags the site gave (mediafiles.IndexerFlags).
+	// Freeleech and DoubleUpload are set with theirs; see addFlag.
+	Flags                   []string
+	Freeleech, DoubleUpload bool
+	Published               time.Time
+	InfoHash                string
+	Files                   int
 	// Fake says why the listing cannot be true, once that is known; see refuseFake.
 	Fake string
 	// MagnetName is the name in the magnet of a Source that links to a download address.
@@ -558,6 +559,9 @@ type Item struct {
 	AudioListed bool
 	// Audio is the main track the Source's report names (UNIT3D); zero if none.
 	Audio releasename.Audio
+	// OtherYear: found by asking for another year than the movie's, which the
+	// name carries (see otherYearFilm).
+	OtherYear bool
 }
 
 type rssXML struct {
@@ -717,22 +721,6 @@ func (c *Client) items(body []byte) ([]Item, error) {
 		items[n].Link = fullLink(c.cfg.URL, c.cfg.Format, items[n].Link)
 	}
 	return markSameSize(items), nil
-}
-
-// fullLink completes a link that names no server from its Source's address.
-func fullLink(source, format, link string) string {
-	ref, err := url.Parse(link)
-	if err != nil || ref.Scheme != "" || link == "" || format == "site" {
-		return link
-	}
-	if format != "rss" {
-		source = feedAddress(source)
-	}
-	base, err := url.Parse(source)
-	if err != nil || base.Host == "" {
-		return link
-	}
-	return base.ResolveReference(ref).String()
 }
 
 // Feed reads the newest releases: an rss Source's feed as it is, or a

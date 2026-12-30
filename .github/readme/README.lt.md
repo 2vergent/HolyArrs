@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: indeksuotojų svetainės dabar imamos iš internetinio sąrašo.** Svetainę galima pataisyti ar pridėti be naujos versijos, o netikri torentų įrašai nebepasirenkami savaime. [Žiūrėti, kas naujo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: didelėse bibliotekose paieška ir atidarymas daug greitesni.** Ieškant filmų, serialų ir atlikėjų bei skiltyje Naršyti nebereikia laukti, o savininkas gali pridėti žmogaus el. paštą. [Žiūrėti, kas naujo](https://holyarrs.com/whats-new/)
 
 > Kiekvienas tavo HolyArrs plakatas, anonsas ir įvertinimas ateina iš serverio, kurį pats laikau ir apmoku, todėl visiems tai lieka nemokama. Jei HolyArrs padarė tavo filmų vakarą šiek tiek geresnį, rėmėjas padeda mums visiems išlaikyti šviesą 💛
 >

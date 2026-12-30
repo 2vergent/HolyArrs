@@ -1,6 +1,6 @@
 import type { Perm, Role } from '#lib/core/session.svelte.ts';
 
-// A person as the People page gets them.
+/** A person as Settings > Users lists them. */
 export interface User {
 	id: number;
 	name: string;
@@ -21,3 +21,18 @@ export interface User {
 	hidden_parts?: string[];
 	personal_view?: boolean;
 }
+
+/** What a new admin or member may do before anyone changes it. */
+export const defaults: Record<'admin' | 'member', Perm[]> = {
+	admin: ['ask', 'ask_four_k', 'auto_approve', 'auto_approve_shows', 'approve', 'manage_library'],
+	member: ['ask']
+};
+
+/** The host of a sign-in issuer, for the person's line. */
+export const issuerHost = (u: string) => {
+	try {
+		return new URL(u).host;
+	} catch {
+		return u;
+	}
+};

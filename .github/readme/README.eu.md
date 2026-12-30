@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: indexatzaileen guneak sareko zerrenda batetik datoz orain.** Gune bat bertsio berririk gabe konpon edo gehi daiteke, eta torrent faltsuak ez dira gehiago beren kabuz aukeratzen. [Berritasunak](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: liburutegi handietan askoz azkarrago bilatzen eta irekitzen da.** Filmen bilaketek, telesailen eta artisten bilaketek eta Explore atalak ez zaituzte gehiago zain jartzen, eta jabeak pertsona baten e-posta gehi dezake. [Berritasunak](https://holyarrs.com/whats-new/)
 
 > Zure HolyArrs-eko poster, trailer eta puntuazio guztiak nik neuk mantentzen eta ordaintzen dudan zerbitzari batetik datoz, denontzat doakoa izaten jarrai dezan. HolyArrs-ek zure film-gaua pixka bat hobetu badu, babesle izateak argiak piztuta mantentzen ditu denontzat 💛
 >

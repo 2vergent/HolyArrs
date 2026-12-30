@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: i siti indexer ora arrivano da un elenco online.** Un sito può essere corretto o aggiunto senza una nuova versione, e le voci torrent false non vengono più scelte da sole. [Novità](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: le librerie grandi si cercano e si aprono molto più velocemente.** Le ricerche di film, di serie e artisti ed Esplora non ti fanno più aspettare, e il proprietario può aggiungere l'email di una persona. [Novità](https://holyarrs.com/whats-new/)
 
 > Ogni locandina, trailer e voto del tuo HolyArrs arriva da un server che gestisco e pago di tasca mia, così resta gratis per tutti. Se HolyArrs ha reso la tua serata film un po' più bella, una sponsorizzazione tiene le luci accese per tutti noi 💛
 >
