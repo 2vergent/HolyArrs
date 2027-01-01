@@ -35,12 +35,17 @@ func settleRemovalTx(tx *sql.Tx, id int64, c RemoveChoice, gone, later bool) err
 	return err
 }
 
-// pickAgainTx lets the Release of a removed Download be picked again, unless
-// another Download of it goes on or was finished.
-func pickAgainTx(tx *sql.Tx, releaseID int64, by domain.Actor) error {
+// pickAgainTx, when want, lets the Release of a removed Download be picked
+// again, unless another Download of it goes on or was finished. A season pack
+// left in the Downloader is not wanted: sent again it would be taken up as a new
+// torrent, and an error there removes it with its files.
+func pickAgainTx(tx *sql.Tx, releaseID *int64, want bool, by domain.Actor) error {
+	if !want || releaseID == nil {
+		return nil
+	}
 	var used bool
-	if err := tx.QueryRow("SELECT EXISTS (SELECT 1 FROM downloads WHERE release_id = ? AND state NOT IN ("+gonePendingStates+"))", releaseID).Scan(&used); err != nil || used {
+	if err := tx.QueryRow("SELECT EXISTS (SELECT 1 FROM downloads WHERE release_id = ? AND state NOT IN ("+gonePendingStates+"))", *releaseID).Scan(&used); err != nil || used {
 		return err
 	}
-	return sources.PassOverRemovedTx(tx, releaseID, by)
+	return sources.PassOverRemovedTx(tx, *releaseID, by)
 }

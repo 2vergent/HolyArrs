@@ -318,10 +318,8 @@ func (m *Manager) RemoveSaid(ctx context.Context, downloadID int64, c RemoveChoi
 			}
 			moved = append(moved, sid)
 		}
-		if !c.TurnDown && next.ReleaseID != nil && (!finishedState(cur) || len(rest) > 0) {
-			return pickAgainTx(tx, *next.ReleaseID, by)
-		}
-		return nil
+		unblocked := !c.TurnDown && (!finishedState(cur) || len(rest) > 0) // not imported
+		return pickAgainTx(tx, next.ReleaseID, unblocked && !(hide && d.PackFiles != nil), by)
 	})
 	if err != nil {
 		return "", err
@@ -560,7 +558,7 @@ func (m *Manager) failed(ctx context.Context, dr domain.Downloader, old, next do
 			}
 			moved = append(moved, sid)
 		}
-		return nil
+		return pickAgainTx(tx, next.ReleaseID, !replace, by) // the person picks what is next
 	})
 	if err != nil {
 		return false
