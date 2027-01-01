@@ -89,7 +89,7 @@ func (h *AskHandlers) askError(w http.ResponseWriter, err error) {
 		webserver.WriteJSON(w, http.StatusTooManyRequests, map[string]any{"error": err.Error(), "retry_at": le.RetryAt, "per_week": le.PerWeek, "kind": le.Kind})
 	case errors.Is(err, ErrNotAddedSlow):
 		webserver.Fail(w, http.StatusServiceUnavailable, err.Error())
-	case errors.Is(err, ErrNotOpen), errors.Is(err, ErrAskedAgain), errors.Is(err, ErrQualityTaken):
+	case errors.Is(err, ErrNotOpen), errors.Is(err, ErrAdding), errors.Is(err, ErrAskedAgain), errors.Is(err, ErrQualityTaken):
 		webserver.Fail(w, http.StatusConflict, err.Error())
 	case errors.Is(err, ErrQualityNotOffered), errors.Is(err, ErrQualityName), errors.Is(err, ErrQualityAllHidden), errors.Is(err, ErrQualityOwnLine), errors.Is(err, ErrQualityOwnPlace), errors.Is(err, ErrQualityTooMany), errors.Is(err, ErrQualityNoneForPerson):
 		webserver.Fail(w, http.StatusBadRequest, err.Error())
@@ -742,14 +742,6 @@ func (h *AskHandlers) listMessages(w http.ResponseWriter, r *http.Request) {
 	webserver.WriteJSON(w, http.StatusOK, out)
 }
 
-func (h *AskHandlers) readMessages(w http.ResponseWriter, r *http.Request) {
-	if err := MarkRead(r.Context(), h.Store, h.Person(r).UserID); err != nil {
-		webserver.Internal(w, "api", err)
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
-}
-
 func (h *AskHandlers) getMyAlerts(w http.ResponseWriter, r *http.Request) {
 	t, err := ReadTargets(r.Context(), h.Store.Read(), h.Person(r).UserID)
 	if err != nil {
@@ -764,7 +756,7 @@ func (h *AskHandlers) putMyAlerts(w http.ResponseWriter, r *http.Request) {
 	if !webserver.Decode(w, r, &t, `send {"email": "...", "discord_id": "...", "pushover_key": "...", "new_episodes": true}`) {
 		return
 	}
-	t.Email, t.DiscordID = strings.TrimSpace(t.Email), strings.TrimSpace(t.DiscordID)
+	t.DiscordID = strings.TrimSpace(t.DiscordID)
 	if err := SaveTargets(r.Context(), h.Store, h.Person(r).UserID, t); err != nil {
 		h.askError(w, err)
 		return

@@ -371,48 +371,6 @@ func passOverHeldReleaseTx(tx *sql.Tx, releaseID int64, by domain.Actor) error {
 	return err
 }
 
-// refusedContent says a failed download was ended for what it held, or by a
-// person, so its name stays refused on every protocol. SABnzbd translates its
-// reasons: one not known here counts as a failed transfer, and the other
-// download's files get the same fake and dangerous checks.
-func refusedContent(why string) bool {
-	for _, p := range []string{"fake files", "dangerous files", "marked failed", "the Downloader says Marked bad", "the Downloader says Deleted in NZBGet by hand"} {
-		if strings.HasPrefix(why, p) {
-			return true
-		}
-	}
-	return strings.Contains(strings.ToLower(why), "unwanted ext")
-}
-
-// turnedDownNames lists the names and info hashes of Releases turned down
-// for the Slot, whole or for it alone. One whose download failed counts for
-// its own protocol only, unless what it held was refused (refusedContent).
-func turnedDownNames(ctx context.Context, db *sql.DB, slotID int64) ([]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT name, COALESCE(info_hash, ''), protocol, COALESCE(json_extract(verdict, '$.turned_down_reason'), '') FROM releases
-		WHERE (state = 'turned_down' AND EXISTS (SELECT 1 FROM json_each(COALESCE(json_extract(verdict, '$.turned_down_slot_ids'), matched_slot_ids))
-			WHERE value = ?))
-		OR (json_extract(verdict, '$.turned_down_slot_ids') IS NOT NULL AND EXISTS (SELECT 1 FROM json_each(json_extract(verdict, '$.turned_down_slot_ids')) WHERE value = ?))`, slotID, slotID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []string
-	for rows.Next() {
-		var n, h, protocol, why string
-		if err := rows.Scan(&n, &h, &protocol, &why); err != nil {
-			return nil, err
-		}
-		if why, failed := strings.CutPrefix(why, "the download failed: "); failed && !refusedContent(why) {
-			n = mediafiles.FailedOn(protocol, n)
-		}
-		out = append(out, n)
-		if h != "" {
-			out = append(out, h)
-		}
-	}
-	return out, rows.Err()
-}
-
 // markPickedTx marks a Release chosen or held for its Slots. The Slots it
 // fills are added to the verdict's pick_slot_ids, which the Download reads;
 // Slots of another Version picked for the same Release stay listed.
@@ -614,12 +572,21 @@ func releaseName(ctx context.Context, q database.Querier, id int64) string {
 	return name
 }
 
-// packFetchingItems lists the episode Items of a show held by a season pack
-// still fetched a few episodes at a time, switched on or not.
+// packFetchingItemsSQL lists the episode Items of a show that a season pack
+// fetched a few episodes at a time holds: every one while it downloads, and
+// once it finished those Widen can still switch on (see packComingSlots; an
+// episode being searched counts as wanted). The ones behind are searched again.
+const packFetchingItemsSQL = `SELECT DISTINCT it.value FROM downloads d, json_each(d.pack_files) f, json_each(json_extract(f.value, '$.items')) it
+		JOIN items i ON i.id = it.value WHERE json_array_length(d.pack_files) > 0 AND i.title_id = ?
+		AND (d.state IN ('sent', 'queued', 'downloading', 'stalled', 'paused')
+		OR d.state IN ('finished', 'seeding')
+		AND f.key > COALESCE((SELECT MAX(o.key) FROM json_each(d.pack_files) o WHERE json_extract(o.value, '$.on') = 1), -1)
+		AND NOT EXISTS (SELECT 1 FROM json_each(json_extract(f.value, '$.slots')) x LEFT JOIN slots s ON s.id = x.value LEFT JOIN items xi ON xi.id = s.item_id LEFT JOIN parts p ON p.id = xi.part_id
+			WHERE coalesce(s.state, '') NOT IN ('wanted', 'searching') OR COALESCE(s.keep_up_to_date, xi.keep_up_to_date = 1 AND (p.id IS NULL OR p.keep_up_to_date = 1)) != 1))`
+
+// packFetchingItems reads packFetchingItemsSQL.
 func packFetchingItems(ctx context.Context, db *sql.DB, titleID int64) (map[int64]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT DISTINCT it.value FROM downloads d, json_each(d.pack_files) f, json_each(json_extract(f.value, '$.items')) it
-		JOIN items i ON i.id = it.value WHERE json_array_length(d.pack_files) > 0
-		AND d.state IN ('sent', 'queued', 'downloading', 'stalled', 'paused', 'finished', 'seeding') AND i.title_id = ?`, titleID)
+	rows, err := db.QueryContext(ctx, packFetchingItemsSQL, titleID)
 	if err != nil {
 		return nil, err
 	}

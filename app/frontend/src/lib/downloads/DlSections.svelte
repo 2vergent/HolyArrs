@@ -27,13 +27,14 @@
 	import { listEsc, reviewShown, searchShortcut } from './keys.ts';
 	import { overlayScroll } from './overlay-scroll.ts';
 	import { dlTop } from './dl-top.svelte.ts';
-	import { size as bytes, freeSize, protocolOf, type KindKey } from './size.ts';
+	import { size as bytes, freeSize, networksOf, protocolOf, type KindKey } from './size.ts';
 	import { kindOf } from './downloaders.ts';
 	import type { ImportRecord } from './types.ts';
 	import { ALL, counts, emptyOf, moreOf, pick, showOf, stageCounts, subCounts, tabsFor, withRest, type Rest } from './status-tabs.ts';
 	import { controllable, pausable } from './usenet.ts';
 	import { poster, who } from './row-art.ts';
 	import { NO_LABELS, byClient, byLabels, byTracker, countLabel, flipLabel, labelOptions, liveKeys, labelsFrom, labelsInto, pickRange, toolbarTargets, trackerOptions, type BulkAction, type LabelKind, type LabelPick, type SteerMode } from './manage.ts';
+	import { expand } from './groups.ts';
 	import { problem } from './problem.ts';
 	import { historyTotals, inHistory, matches, moving, totals } from './sections.ts';
 	import { tick, untrack } from 'svelte';
@@ -114,7 +115,7 @@
 	// The Downloads search narrows every tab, so the tab counts follow it.
 	const q = $derived(dlScope.term);
 	const searched = $derived(q.trim() ? typed.filter((r) => matches(r, q)) : typed);
-	let srcOn = $state<'' | 'usenet' | 'torrent'>('');
+	let srcOn = $state('');
 	const bySource = $derived(srcOn ? searched.filter((r) => protocolOf(r) === srcOn) : searched);
 	let trackOn = $state('');
 	const trackOpts = $derived(trackerOptions(bySource));
@@ -164,6 +165,8 @@
 	const srcCount = (k: string) => everyRow.filter((r) => protocolOf(r) === k).length;
 	// The picked tab and sub-tab live in the address as show=tab or tab.sub.
 	const dls = new Downloaders(() => watch);
+	// Every Downloader's network is listed, idle or not. A picked network stays listed after its last row goes, so it can be seen and cleared.
+	const sources = $derived(networksOf([srcOn, ...dls.clients.map((c) => c.protocol), ...everyRow.map(protocolOf), ...Object.values(outside.rest).map((e) => e.protocol)]));
 	const tabNow = (r: DownloadRow): PaneTab => (tabsOf(r).includes(tabOf(r.id)) ? tabOf(r.id) : 'Info');
 	let xtabOn = $state<Record<number, PaneTab>>({});
 	const tabOf = (id: number) => xtabOn[id] ?? 'Info';
@@ -221,7 +224,8 @@
 		const so = cols.layout.sort;
 		return so && cols.vis.includes(so.id) ? sortRows(tabOrder, (r) => sortKey(r, so.id, so.facet ?? 'seeds'), so.desc) : tabOrder;
 	});
-	const sum = $derived(totals(allQueue));
+	// Each torrent of a joined row counts on its own, whatever the row itself says.
+	const sum = $derived(totals(expand(typed).filter((r) => !inHistory(r))));
 	// Falls back to the Downloaders' own reports, which cover seeding with no downloading row.
 	const upSum = $derived(dls.reporting.length ? dls.sumOf('up_speed') : (upTotal ?? sum.up));
 	const openRow = $derived(everyRow.find((r) => r.id === openId));
@@ -577,7 +581,7 @@
 			{#if dlScope.term}<button type="button" class="psx" aria-label={t('downloads.list.clearSearch')} onclick={() => { dlScope.term = ''; psEl?.focus(); }}><Icon name="x" size={14} /></button>{/if}
 		{/if}
 	</div>
-	<DlBar bind:kindOn bind:srcOn bind:trackOn bind:labelOn {labelOpts} filteredCount={rows.length} trackAll={bySource.length} trackHosts={trackHosts} {trackProblems} {trackBad} {kindCount} {srcCount} actions={barActs} {watch} bind:term={dlScope.term} shown={searched.length} total={typed.length} side={dlTop.collapsed} onside={() => dlTop.toggle()} searchKey={dlTop.searchKey} {allItems} tabsOn={deskBar} {statusSnip} />
+	<DlBar bind:kindOn bind:srcOn bind:trackOn bind:labelOn {labelOpts} filteredCount={rows.length} trackAll={bySource.length} trackHosts={trackHosts} {trackProblems} {trackBad} {kindCount} {srcCount} {sources} actions={barActs} {watch} bind:term={dlScope.term} shown={searched.length} total={typed.length} side={dlTop.collapsed} onside={() => dlTop.toggle()} searchKey={dlTop.searchKey} {allItems} tabsOn={deskBar} {statusSnip} />
 </div>
 <div class="body">
 <div class="col" bind:this={colEl}>

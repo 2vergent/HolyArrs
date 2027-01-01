@@ -28,6 +28,7 @@ const Window = 7 * 24 * time.Hour
 // Errors from asking and deciding.
 var (
 	ErrNotOpen    = errors.New("this ask was already decided")
+	ErrAdding     = errors.New("this ask was just approved and is still being added; try again in a few minutes")
 	ErrAskedAgain = errors.New("someone asked for this movie again; decide the open ask instead")
 	ErrNotYours   = errors.New("only the person who asked can take it back")
 	ErrNoteLength = errors.New("a note can be at most 500 characters")
@@ -178,7 +179,7 @@ type Service struct {
 	fill     askFill
 	sendMu   sync.Mutex
 	sendTail <-chan struct{}
-	sending  sync.WaitGroup
+	sending  running
 }
 
 func (s *Service) now() time.Time {

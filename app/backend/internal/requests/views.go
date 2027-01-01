@@ -204,7 +204,7 @@ func (s *Service) Views(ctx context.Context, where string, args ...any) ([]View,
 				v.Problem = "It was deleted from the Library after it was approved."
 			}
 		}
-		if a.State == domain.AskApproved && a.TitleID == nil && a.DecidedAt != nil && s.now().Sub(*a.DecidedAt) < approveAddLimit {
+		if s.adding(a) {
 			v.Adding = true
 		}
 		if a.DecidedBy != nil {
@@ -466,6 +466,22 @@ func Messages(ctx context.Context, db *sql.DB, userID int64, limit int) ([]Messa
 func MarkRead(ctx context.Context, st *database.Store, userID int64) error {
 	return st.Write(ctx, func(tx *sql.Tx) error {
 		_, err := tx.Exec(markReadSQL, database.FormatTime(time.Now()), userID)
+		return err
+	})
+}
+
+// MarkTheseRead marks the named messages read. Ids of someone else's messages
+// change nothing.
+func MarkTheseRead(ctx context.Context, st *database.Store, userID int64, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	list, err := json.Marshal(ids)
+	if err != nil {
+		return err
+	}
+	return st.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.Exec(markTheseReadSQL, database.FormatTime(time.Now()), userID, string(list))
 		return err
 	})
 }

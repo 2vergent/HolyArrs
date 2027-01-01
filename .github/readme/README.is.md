@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: nú geta allir átt sína eigin API-lykla.** Gæðareglur geta gefið stig fyrir freeleech og önnur merki leitarvéla, nánari flipar Transmission virka aftur og franskar kvikmyndir halda frönsku titlunum sínum. [Sjáðu hvað er nýtt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: kvikmyndir sem vantar og þáttaraðapakkar finnast oftar.** Leitin prófar árin í kringum ár kvikmyndar, einskráning fyllir út netfangið þitt og stór söfn haldast hröð. [Sjáðu hvað er nýtt](https://holyarrs.com/whats-new/)
 
 > Hvert veggspjald, hver stikla og hver einkunn í HolyArrs kemur frá server sem ég rek og borga sjálfur, svo að það haldist ókeypis fyrir alla. Ef HolyArrs gerði bíókvöldið aðeins betra heldur styrktaraðili ljósunum kveiktum fyrir okkur öll 💛
 >
