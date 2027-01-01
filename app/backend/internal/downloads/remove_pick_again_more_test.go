@@ -43,3 +43,20 @@ func TestRemoveLeavingAPackThereKeepsItChosen(t *testing.T) {
 		}
 	}
 }
+
+// A Release another Slot is still chosen for is about to be sent, so it stays.
+func TestRemoveKeepsAReleaseStillChosenForASlot(t *testing.T) {
+	w, m := setup(t)
+	letChange(t, m)
+	id := grabbed(t, w, m)
+	w.exec(t, `INSERT INTO items (created_at, created_by, updated_at, updated_by, title_id, kind)
+		SELECT created_at, created_by, updated_at, updated_by, title_id, kind FROM items LIMIT 1`)
+	w.exec(t, `INSERT INTO slots (created_at, created_by, updated_at, updated_by, item_id, version_id, state, chosen_release_id)
+		SELECT created_at, created_by, updated_at, updated_by, (SELECT max(id) FROM items), version_id, 'chosen', ? FROM slots WHERE id = ?`, w.relID, w.slotID)
+	if err := m.Remove(context.Background(), id, RemoveChoice{InClient: InClientRemove}, luis, "luis"); err != nil {
+		t.Fatal(err)
+	}
+	if r := w.release(t); r.State != "chosen" {
+		t.Fatalf("release %s, want chosen", r.State)
+	}
+}
