@@ -145,6 +145,14 @@ func heldReleaseIDsTx(tx *sql.Tx, id int64) ([]heldRef, error) {
 	return refs, rows.Err()
 }
 
+// markRemovedByHandTx passes over a Release a person removed from the Held list
+// or from Downloads.
+func markRemovedByHandTx(tx *sql.Tx, releaseID int64, by domain.Actor) error {
+	_, err := tx.Exec(`UPDATE releases SET state = 'passed_over', hold_until = NULL, verdict = json_set(COALESCE(verdict, '{}'), '$.removed_by_hand', json('true')),
+				updated_at = ?, updated_by = ? WHERE id = ?`, database.FormatTime(time.Now()), actorText(by), releaseID)
+	return err
+}
+
 // removeTurnedDownTx takes Releases off the Turned down list (one when id is
 // above 0, else all) and returns how many it changed. Releases with a Download
 // or a send attempt are kept as passed over or refused so their history stays;

@@ -31,6 +31,14 @@ func hiddenItem(d domain.Downloader, j Job) bool {
 	return d.OwnOnly && !ownCategory(d.Categories(), j.Category)
 }
 
+// ownAgain says a torrent found already there is HolyArrs's to choose files in,
+// and so to remove when that fails: it is in its category and no person left it
+// in the Downloader (#3771).
+func (m *Manager) ownAgain(ctx context.Context, d domain.Downloader, j Job, hash string) (bool, error) {
+	left, err := readHidden(ctx, m.Store.Read())
+	return err == nil && d.Category != "" && sameCategory(j.Category, d.Category) && !left[clientKey{d.ID, strings.ToLower(hash)}], err
+}
+
 // notOurs reports whether any of hashes is another app's item on a Downloader
 // set to show only its own. The categories come from the background reader's
 // snapshot, so no client call is made; an item the snapshot does not hold is

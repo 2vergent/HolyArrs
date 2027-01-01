@@ -318,8 +318,8 @@ func (m *Manager) RemoveSaid(ctx context.Context, downloadID int64, c RemoveChoi
 			}
 			moved = append(moved, sid)
 		}
-		unblocked := !c.TurnDown && (!finishedState(cur) || len(rest) > 0) // not imported
-		return pickAgainTx(tx, next.ReleaseID, unblocked && !(hide && d.PackFiles != nil), by)
+		// A finished one whose files were all imported keeps its Release.
+		return pickAgainTx(tx, next.ReleaseID, !c.TurnDown && (!finishedState(cur) || len(rest) > 0), by)
 	})
 	if err != nil {
 		return "", err

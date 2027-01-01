@@ -36,9 +36,7 @@ func settleRemovalTx(tx *sql.Tx, id int64, c RemoveChoice, gone, later bool) err
 }
 
 // pickAgainTx, when want, lets the Release of a removed Download be picked
-// again, unless another Download of it goes on or was finished. A season pack
-// left in the Downloader is not wanted: sent again it would be taken up as a new
-// torrent, and an error there removes it with its files.
+// again, unless another Download of it goes on or was finished.
 func pickAgainTx(tx *sql.Tx, releaseID *int64, want bool, by domain.Actor) error {
 	if !want || releaseID == nil {
 		return nil

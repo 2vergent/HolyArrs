@@ -130,7 +130,8 @@ func (m *Manager) send(ctx context.Context, d domain.Downloader, rel domain.Rele
 			if j.ID != "" {
 				hash = j.ID
 			}
-			return hash, d.Category != "" && sameCategory(j.Category, d.Category), nil
+			own, err := m.ownAgain(ctx, d, j, hash)
+			return hash, own, err
 		}
 	}
 	hadHash := hash != ""
@@ -312,7 +313,8 @@ func (m *Manager) send(ctx context.Context, d domain.Downloader, rel domain.Rele
 			if j.ID != "" {
 				hash = j.ID
 			}
-			return hash, d.Category != "" && sameCategory(j.Category, d.Category), nil
+			own, err := m.ownAgain(ctx, d, j, hash)
+			return hash, own, err
 		}
 	}
 	done, err := m.space(ctx, d.URL)
